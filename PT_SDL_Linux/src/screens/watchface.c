@@ -1,6 +1,8 @@
 #include <math.h>
 #include <time.h>
 #include <stdlib.h>
+#include <sys/time.h>
+#include <stdio.h>
 
 #include "../../lvgl/lvgl.h"
 #include "watchface.h"
@@ -98,15 +100,16 @@ void pt_init_watchface(lv_obj_t** pt_screen)
 
 void pt_watchface_update_time(void)
 {
-    time_t now = time(NULL);
-    struct tm *tm_struct = localtime(&now);
+    struct timeval now;
+    gettimeofday(&now, NULL);
+    struct tm *tm_struct = localtime(&now.tv_sec);
     uint8_t time_hour = (tm_struct->tm_hour)%12;
     uint8_t time_min = (tm_struct->tm_min);
     uint8_t time_sec = (tm_struct->tm_sec);
 
-    float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD);
-    float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD);
-    float angle_sec = (DEG6_IN_RAD*time_sec)-(3*DEG30_IN_RAD);
+    float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(time_min/12.));
+    float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(time_sec/60.));
+    float angle_sec = (DEG6_IN_RAD*time_sec)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(now.tv_usec/1000000.));
 
     hour_points[0].x = DISPLAY_RADIUS;
     hour_points[0].y = DISPLAY_RADIUS;
