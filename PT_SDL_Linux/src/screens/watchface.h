@@ -1,6 +1,7 @@
 #include "../../lvgl/lvgl.h"
 #include "math.h"
 
+
 #define DEG30_IN_RAD (30.0/180.0)*M_PI
 #define DEG6_IN_RAD (6.0/180.0)*M_PI
 
@@ -15,6 +16,8 @@
 #define LONG_LINE_FREQ 5
 #define LONGER_LINE_FREQ 15
 #define THICKER_LINE_FREQ 15
+
+#define SMOOTH_HANDS
 
 static lv_point_precise_t p[NUM_OF_LINES][2];
 static lv_point_precise_t hour_points[2];

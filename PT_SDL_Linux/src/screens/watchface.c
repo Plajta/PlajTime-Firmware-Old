@@ -107,10 +107,15 @@ void pt_watchface_update_time(void)
     uint8_t time_min = (tm_struct->tm_min);
     uint8_t time_sec = (tm_struct->tm_sec);
 
-    float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(time_min/12.));
-    float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(time_sec/60.));
-    float angle_sec = (DEG6_IN_RAD*time_sec)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(now.tv_usec/1000000.));
-
+    #ifdef SMOOTH_HANDS
+        float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(time_min/12.));
+        float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(time_sec/60.));
+        float angle_sec = (DEG6_IN_RAD*time_sec)-(3*DEG30_IN_RAD)+(DEG6_IN_RAD*(now.tv_usec/1000000.));
+    #else
+        float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD);
+        float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD);
+        float angle_sec = (DEG6_IN_RAD*time_sec)-(3*DEG30_IN_RAD);
+    #endif
     hour_points[0].x = DISPLAY_RADIUS;
     hour_points[0].y = DISPLAY_RADIUS;
     hour_points[1].x = (int32_t)(INNER_RADIUS-80)*cos(angle_hour)+DISPLAY_RADIUS;
