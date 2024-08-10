@@ -9,21 +9,11 @@
 #include <stdint.h>
 #include <unistd.h>
 #include <pthread.h>
-#include <time.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 #include "styles/styles.h"
 #include "screens/screens.h"
 #include "../lvgl/src/misc/lv_types.h"
-
-static lv_obj_t * scale;
-static lv_obj_t * minute_hand;
-static lv_obj_t * hour_hand;
-
-lv_point_precise_t p[12][2];
-lv_point_precise_t hour_points[2];
-lv_point_precise_t min_points[2];
 
 static const char *getenv_default(const char *name, const char *dflt)
 {
@@ -38,13 +28,6 @@ static void lv_linux_disp_init(void)
     lv_sdl_window_create(width, height);
     lv_sdl_mouse_create();
     lv_sdl_mousewheel_create();
-}
-
-void update_time(){
-    time_t now = time(NULL);
-    struct tm *tm_struct = localtime(&now);
-    int time_hour = (tm_struct->tm_hour)%12;
-    int time_min = (tm_struct->tm_min);
 }
 
 void pt_init(void){
@@ -65,6 +48,7 @@ int main(void)
 
     /*Handle LVGL tasks*/
     while(1) {
+        pt_update_time(); //Very temporary
         lv_timer_handler();
         usleep(5000);
     }

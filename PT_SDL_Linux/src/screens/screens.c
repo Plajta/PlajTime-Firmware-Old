@@ -27,3 +27,8 @@ void pt_splash(void)
     }
     lv_scr_load_anim(pt_screens[WATCHFACE], LV_SCR_LOAD_ANIM_FADE_OUT, 200, 0, true);
 }
+
+void pt_update_time(void)
+{
+    pt_watchface_update_time();
+}
