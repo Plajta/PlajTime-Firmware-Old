@@ -1,5 +1,6 @@
 demo
 .vscode
+.cache
 
 # Prerequisites
 *.d
