@@ -17,9 +17,6 @@ add_subdirectory(src/screens)
 
 target_include_directories(main PUBLIC ${PROJECT_SOURCE_DIR})
 
-include(${CMAKE_CURRENT_LIST_DIR}/lvgl/tests/FindLibDRM.cmake)
-include_directories(${Libdrm_INCLUDE_DIRS})
-
 find_package(SDL2)
 find_package(SDL2_image)
 include_directories(${SDL2_INCLUDE_DIRS} ${SDL2_IMAGE_INCLUDE_DIRS})
