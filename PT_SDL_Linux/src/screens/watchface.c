@@ -8,7 +8,7 @@
 
 void pt_init_watchface(lv_obj_t** pt_screen)
 {
-    watchface = lv_obj_create(NULL);
+    lv_obj_t * watchface = lv_obj_create(NULL);
     lv_obj_set_size(watchface, 466, 466);
     lv_obj_center(watchface);
     lv_obj_remove_flag(watchface, LV_OBJ_FLAG_SCROLLABLE);
@@ -73,10 +73,17 @@ void pt_init_watchface(lv_obj_t** pt_screen)
 
     watchface_min = lv_line_create(watchface_mask2);
     lv_obj_set_style_line_color(watchface_min, lv_palette_darken(LV_PALETTE_GREY, 1), 0);
-    lv_obj_set_style_line_width(watchface_min, 4, 0);
+    lv_obj_set_style_line_width(watchface_min, 3, 0);
     lv_obj_set_style_line_rounded(watchface_min, true, 0);
     lv_line_set_points_mutable(watchface_min, min_points, 2);
     lv_obj_set_size(watchface_min, 466, 466);
+
+    watchface_sec = lv_line_create(watchface_mask2);
+    lv_obj_set_style_line_color(watchface_sec, lv_palette_darken(LV_PALETTE_ORANGE, 1), 0);
+    lv_obj_set_style_line_width(watchface_sec, 2, 0);
+    lv_obj_set_style_line_rounded(watchface_sec, true, 0);
+    lv_line_set_points_mutable(watchface_sec, sec_points, 2);
+    lv_obj_set_size(watchface_sec, 466, 466);
 
     lv_obj_t * watchface_axis = lv_obj_create(watchface_mask2);
     lv_obj_set_size(watchface_axis, 15, 15);
@@ -95,9 +102,11 @@ void pt_watchface_update_time(void)
     struct tm *tm_struct = localtime(&now);
     uint8_t time_hour = (tm_struct->tm_hour)%12;
     uint8_t time_min = (tm_struct->tm_min);
+    uint8_t time_sec = (tm_struct->tm_sec);
 
     float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD);
     float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD);
+    float angle_sec = (DEG6_IN_RAD*time_sec)-(3*DEG30_IN_RAD);
 
     hour_points[0].x = DISPLAY_RADIUS;
     hour_points[0].y = DISPLAY_RADIUS;
@@ -109,6 +118,12 @@ void pt_watchface_update_time(void)
     min_points[1].x = (int32_t)(INNER_RADIUS-30)*cos(angle_minute)+DISPLAY_RADIUS;
     min_points[1].y = (int32_t)(INNER_RADIUS-30)*sin(angle_minute)+DISPLAY_RADIUS;
 
-    lv_obj_invalidate(watchface_min);
+    sec_points[0].x = DISPLAY_RADIUS;
+    sec_points[0].y = DISPLAY_RADIUS;
+    sec_points[1].x = (int32_t)(INNER_RADIUS-40)*cos(angle_sec)+DISPLAY_RADIUS;
+    sec_points[1].y = (int32_t)(INNER_RADIUS-40)*sin(angle_sec)+DISPLAY_RADIUS;
+
     lv_obj_invalidate(watchface_hour);
+    lv_obj_invalidate(watchface_min);
+    lv_obj_invalidate(watchface_sec);
 }
