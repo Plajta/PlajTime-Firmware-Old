@@ -1,10 +1,4 @@
 #include "../lvgl/lvgl.h"
-#include "../lvgl/src/core/lv_obj_style.h"
-#include "../lvgl/src/core/lv_obj_style_gen.h"
-#include "../lvgl/src/display/lv_display.h"
-#include "../lvgl/src/lv_api_map_v8.h"
-#include "../lvgl/src/misc/lv_area.h"
-#include "../lvgl/src/misc/lv_color.h"
 
 #include <stdint.h>
 #include <unistd.h>
@@ -13,7 +7,6 @@
 
 #include "styles/styles.h"
 #include "screens/screens.h"
-#include "../lvgl/src/misc/lv_types.h"
 
 static const char *getenv_default(const char *name, const char *dflt)
 {

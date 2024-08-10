@@ -1,7 +1,6 @@
 #include <math.h>
 #include <time.h>
 #include <stdlib.h>
-#include <stdio.h>
 
 #include "../../lvgl/lvgl.h"
 #include "watchface.h"
@@ -12,6 +11,7 @@ void pt_init_watchface(lv_obj_t** pt_screen)
     watchface = lv_obj_create(NULL);
     lv_obj_set_size(watchface, 466, 466);
     lv_obj_center(watchface);
+    lv_obj_remove_flag(watchface, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_scrollbar_mode(watchface, LV_SCROLLBAR_MODE_OFF);
     lv_obj_add_style(watchface, &watchface_base, 0);
     lv_obj_set_style_bg_grad(watchface, &watchface_grad, 0);
@@ -24,14 +24,15 @@ void pt_init_watchface(lv_obj_t** pt_screen)
     lv_obj_t * watchface_mask2 = lv_obj_create(watchface);
     lv_obj_set_size(watchface_mask2, 466, 466);
     lv_obj_center(watchface_mask2);
-    lv_obj_remove_flag(watchface_mask2, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_style(watchface_mask2, &watchface_base, 0);
     lv_obj_set_style_bg_opa(watchface_mask2, LV_OPA_20, 0);
 
     uint8_t i;
     for(i = 0; i < NUM_OF_LINES; i++) {
         lv_obj_t * line = lv_line_create(watchface_mask2);
-        lv_obj_set_style_line_color(line, lv_palette_main(LV_PALETTE_GREY), 0);
+
+        uint8_t shade = i%THICKER_LINE_FREQ==0 ? 3 : 1;
+        lv_obj_set_style_line_color(line, lv_palette_darken(LV_PALETTE_GREY, shade), 0);
 
         uint8_t width = i%THICKER_LINE_FREQ==0 ? 3 : 2;
         lv_obj_set_style_line_width(line, width, 0);
@@ -49,11 +50,26 @@ void pt_init_watchface(lv_obj_t** pt_screen)
         lv_line_set_points(line, p[i], 2);
     }
 
+    for(i = 1; i <= 12; i++) {
+        lv_obj_t * number = lv_label_create(watchface_mask2);
+        lv_label_set_text_fmt(number, "%d", i);
+        lv_obj_set_style_text_align(number, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_font(number, &lv_font_montserrat_48, 0);
+        lv_obj_set_style_text_color(number, lv_palette_main(LV_PALETTE_GREY), 0);
+
+        float angle = (DEG30_IN_RAD*i)-(3*DEG30_IN_RAD);
+        int x = (int)((INNER_RADIUS-40)*cos(angle));
+        int y = (int)((INNER_RADIUS-40)*sin(angle));
+        lv_obj_align(number, LV_ALIGN_CENTER, x, y);
+    }
+
+
     watchface_hour = lv_line_create(watchface_mask2);
     lv_obj_set_style_line_color(watchface_hour, lv_palette_darken(LV_PALETTE_RED, 4), 0);
     lv_obj_set_style_line_width(watchface_hour, 4, 0);
     lv_obj_set_style_line_rounded(watchface_hour, true, 0);
     lv_line_set_points_mutable(watchface_hour, hour_points, 2);
+    lv_obj_set_size(watchface_hour, 466, 466);
 
     watchface_min = lv_line_create(watchface_mask2);
     lv_obj_set_style_line_color(watchface_min, lv_palette_darken(LV_PALETTE_GREY, 1), 0);
@@ -95,5 +111,4 @@ void pt_watchface_update_time(void)
 
     lv_obj_invalidate(watchface_min);
     lv_obj_invalidate(watchface_hour);
-    // lv_refr_now(lv_display_get_default());
 }
