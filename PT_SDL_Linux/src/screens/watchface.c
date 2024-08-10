@@ -4,9 +4,9 @@
 #include <sys/time.h>
 #include <stdio.h>
 
-#include "../../lvgl/lvgl.h"
+#include "lvgl.h"
 #include "include/watchface.h"
-#include "../styles/include/styles.h"
+#include "styles.h"
 
 void pt_init_watchface(lv_obj_t** pt_screen)
 {

@@ -4,9 +4,9 @@
 #include <stdio.h>
 #include <sys/time.h>
 
-#include "../../lvgl/lvgl.h"
-#include "include/digital.h"
-#include "../styles/include/styles.h"
+#include "lvgl.h"
+#include "digital.h"
+#include "styles.h"
 
 void pt_init_digital(lv_obj_t** pt_screen)
 {

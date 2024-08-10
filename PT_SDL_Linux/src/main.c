@@ -1,13 +1,13 @@
-#include "../lvgl/lvgl.h"
+#include "lvgl.h"
 
 #include <stdint.h>
 #include <unistd.h>
 #include <pthread.h>
 #include <stdlib.h>
 
-#include "styles/include/styles.h"
-#include "screens/include/screens.h"
-#include "../lvgl/src/misc/lv_types.h"
+#include "styles.h"
+#include "screens.h"
+#include "src/misc/lv_types.h"
 
 static const char *getenv_default(const char *name, const char *dflt)
 {

@@ -1,4 +1,4 @@
-#include "../../lvgl/lvgl.h"
+#include "lvgl.h"
 #include "bootsplash.h"
 
 void pt_init_bootsplash(lv_obj_t** pt_screen){
