@@ -1,4 +1,4 @@
-#include "../../lvgl/lvgl.h"
+#include "../../../lvgl/lvgl.h"
 
 enum Screens {
     BOOT_SPLASH = 0,

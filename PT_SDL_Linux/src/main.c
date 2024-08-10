@@ -5,8 +5,8 @@
 #include <pthread.h>
 #include <stdlib.h>
 
-#include "styles/styles.h"
-#include "screens/screens.h"
+#include "styles/include/styles.h"
+#include "screens/include/screens.h"
 
 static const char *getenv_default(const char *name, const char *dflt)
 {

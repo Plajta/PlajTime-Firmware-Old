@@ -1,6 +1,6 @@
 #include "../../lvgl/lvgl.h"
 #include "../../lvgl/src/misc/lv_style.h"
-#include "styles.h"
+#include "include/styles.h"
 #include <stdio.h>
 
 lv_grad_dsc_t watchface_grad;

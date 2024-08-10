@@ -1,12 +1,12 @@
-#include "screens.h"
-#include "../styles/styles.h"
+#include "include/screens.h"
+#include "../styles/include/styles.h"
 #include "../PlajTime.c"
 #include <time.h>
 #include <unistd.h>
 #include <stdio.h>
 
-#include "bootsplash.h"
-#include "watchface.h"
+#include "include/bootsplash.h"
+#include "include/watchface.h"
 
 lv_obj_t* pt_screens[NUM_RESOURCES];
 

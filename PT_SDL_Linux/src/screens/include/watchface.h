@@ -1,4 +1,4 @@
-#include "../../lvgl/lvgl.h"
+#include "../../../lvgl/lvgl.h"
 #include "math.h"
 
 
@@ -10,8 +10,7 @@
 //Watchface radiuses
 #define OUTER_RADIUS 231
 #define INNER_RADIUS OUTER_RADIUS-5
-
-#define NUM_OF_LINES 60
+#define NUMBER_RADIUS INNER_RADIUS-40
 
 #define LONG_LINE_FREQ 5
 #define LONGER_LINE_FREQ 15
@@ -19,7 +18,7 @@
 
 #define SMOOTH_HANDS
 
-static lv_point_precise_t p[NUM_OF_LINES][2];
+static lv_point_precise_t p[60][2];
 static lv_point_precise_t hour_points[2];
 static lv_point_precise_t min_points[2];
 static lv_point_precise_t sec_points[2];

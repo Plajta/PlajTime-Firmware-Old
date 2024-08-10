@@ -1,4 +1,4 @@
-#include "../../lvgl/lvgl.h"
+#include "../../../lvgl/lvgl.h"
 
 static const lv_color_t grad_colors[2] = {
     LV_COLOR_MAKE(0xE5, 0x39, 0x35),
