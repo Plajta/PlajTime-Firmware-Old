@@ -33,4 +33,5 @@ void pt_splash(void)
 void pt_update_time(void)
 {
     pt_watchface_update_time();
+    pt_digital_update_time();
 }
