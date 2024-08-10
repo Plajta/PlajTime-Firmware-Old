@@ -7,5 +7,6 @@ static const lv_color_t grad_colors[2] = {
 
 extern lv_grad_dsc_t watchface_grad;
 extern lv_style_t watchface_base;
+extern lv_style_t digital_base;
 
 void pt_init_styles();

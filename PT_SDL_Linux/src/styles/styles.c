@@ -4,7 +4,10 @@
 #include <stdio.h>
 
 lv_grad_dsc_t watchface_grad;
+
+// Styles:
 lv_style_t watchface_base;
+lv_style_t digital_base;
 
 void pt_init_styles(){
     //Watchface gradient
