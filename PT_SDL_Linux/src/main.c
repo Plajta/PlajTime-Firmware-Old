@@ -7,6 +7,7 @@
 
 #include "styles/include/styles.h"
 #include "screens/include/screens.h"
+#include "../lvgl/src/misc/lv_types.h"
 
 static const char *getenv_default(const char *name, const char *dflt)
 {

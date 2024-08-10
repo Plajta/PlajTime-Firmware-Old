@@ -3,6 +3,7 @@
 enum Screens {
     BOOT_SPLASH = 0,
     WATCHFACE,
+    DIGITAL,
     NUM_RESOURCES // Add menus before this one
 };
 
