@@ -83,8 +83,6 @@ void pt_watchface_update_time(void)
     float angle_hour = (DEG30_IN_RAD*time_hour)-(3*DEG30_IN_RAD);
     float angle_minute = (DEG6_IN_RAD*time_min)-(3*DEG30_IN_RAD);
 
-    int random_int = rand() % 100;
-
     hour_points[0].x = DISPLAY_RADIUS;
     hour_points[0].y = DISPLAY_RADIUS;
     hour_points[1].x = (int32_t)(INNER_RADIUS-80)*cos(angle_hour)+DISPLAY_RADIUS;
