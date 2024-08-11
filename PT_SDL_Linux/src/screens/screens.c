@@ -10,6 +10,7 @@
 #include "bootsplash.h"
 #include "analog.h"
 #include "digital.h"
+#include "settings.h"
 
 pt_screen_cb_t pt_screens[SCREENS_WIDTH][SCREENS_HEIGHT];
 
@@ -17,6 +18,7 @@ void pt_init_screens(void)
 {
     pt_screens[DEFAULT_SCREEN_X][DEFAULT_SCREEN_Y] = pt_watchface_analog;
     pt_screens[DEFAULT_SCREEN_X+1][DEFAULT_SCREEN_Y] = pt_watchface_digital;
+    pt_screens[DEFAULT_SCREEN_X-1][DEFAULT_SCREEN_Y] = pt_screen_setting;
 }
 
 void pt_splash(void)
@@ -69,4 +71,8 @@ void pt_screen_swipe_event(lv_event_t * e)
             break;
     }
     pt_screen_transition(new_x, new_y, anim);
+}
+
+void pt_screen_jump_default(void){
+    pt_screen_transition(DEFAULT_SCREEN_X, DEFAULT_SCREEN_Y, LV_SCR_LOAD_ANIM_FADE_ON);
 }
