@@ -15,8 +15,8 @@ pt_screen_cb_t pt_screens[SCREENS_WIDTH][SCREENS_HEIGHT];
 
 void pt_init_screens(void)
 {
-    pt_screens[DEFAULT_WATCHFACE_X][DEFAULT_WATCHFACE_Y] = pt_watchface_analog;
-    pt_screens[DEFAULT_WATCHFACE_X+1][DEFAULT_WATCHFACE_Y] = pt_watchface_digital;
+    pt_screens[DEFAULT_SCREEN_X][DEFAULT_SCREEN_Y] = pt_watchface_analog;
+    pt_screens[DEFAULT_SCREEN_X+1][DEFAULT_SCREEN_Y] = pt_watchface_digital;
 }
 
 void pt_splash(void)
@@ -33,7 +33,7 @@ void pt_splash(void)
 
 void pt_screen_transition(uint8_t new_x, uint8_t new_y, lv_screen_load_anim_t anim){
     if (new_x >= 0 && new_y >= 0 && new_x <= (SCREENS_WIDTH-1) && new_y <= (SCREENS_HEIGHT-1)){
-        if (pt_screens[x][y] != NULL){
+        if (pt_screens[new_x][new_y] != NULL){
             current_screen = pt_screens[new_x][new_y]();
             lv_obj_add_event_cb(current_screen, pt_screen_swipe_event, LV_EVENT_GESTURE, NULL);
             lv_scr_load_anim(current_screen, anim, 200, 0, true);

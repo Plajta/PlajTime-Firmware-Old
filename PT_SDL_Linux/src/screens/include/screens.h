@@ -5,11 +5,11 @@ typedef lv_obj_t* (*pt_screen_cb_t)(void);
 #define SCREENS_WIDTH 2
 #define SCREENS_HEIGHT 1
 
-#define DEFAULT_WATCHFACE_X 0
-#define DEFAULT_WATCHFACE_Y 0
+#define DEFAULT_SCREEN_X 0
+#define DEFAULT_SCREEN_Y 0
 
-static uint8_t x = DEFAULT_WATCHFACE_X;
-static uint8_t y = DEFAULT_WATCHFACE_Y;
+static uint8_t x = DEFAULT_SCREEN_X;
+static uint8_t y = DEFAULT_SCREEN_Y;
 
 static lv_obj_t* current_screen;
 
