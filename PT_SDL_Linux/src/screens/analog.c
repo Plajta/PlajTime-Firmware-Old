@@ -1,41 +1,43 @@
 #include <math.h>
+#include <src/display/lv_display.h>
+#include <src/misc/lv_timer.h>
 #include <time.h>
 #include <stdlib.h>
 #include <sys/time.h>
 #include <stdio.h>
 
 #include "lvgl.h"
-#include "include/watchface.h"
+#include "include/analog.h"
 #include "styles.h"
 
-void pt_init_watchface(lv_obj_t** pt_screen)
+lv_obj_t* pt_watchface_analog(void)
 {
     //Background
-    lv_obj_t * watchface = lv_obj_create(NULL);
-    lv_obj_set_size(watchface, 466, 466);
-    lv_obj_center(watchface);
-    lv_obj_remove_flag(watchface, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_scrollbar_mode(watchface, LV_SCROLLBAR_MODE_OFF);
-    lv_obj_add_style(watchface, &watchface_base, 0);
-    lv_obj_set_style_bg_grad(watchface, &watchface_grad, 0);
+    lv_obj_t * analog = lv_obj_create(NULL);
+    lv_obj_set_size(analog, 466, 466);
+    lv_obj_center(analog);
+    lv_obj_remove_flag(analog, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollbar_mode(analog, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_add_style(analog, &watchface_base, 0);
+    lv_obj_set_style_bg_grad(analog, &watchface_grad, 0);
 
     //Mask over gradient
-    lv_obj_t * watchface_mask = lv_obj_create(watchface);
-    lv_obj_set_size(watchface_mask, 350, 350);
-    lv_obj_center(watchface_mask);
-    lv_obj_add_style(watchface_mask, &watchface_base, 0);
+    lv_obj_t * analog_mask = lv_obj_create(analog);
+    lv_obj_set_size(analog_mask, 350, 350);
+    lv_obj_center(analog_mask);
+    lv_obj_add_style(analog_mask, &watchface_base, 0);
 
     //Gray layer with all the watch stuff on it
-    lv_obj_t * watchface_mask2 = lv_obj_create(watchface);
-    lv_obj_set_size(watchface_mask2, 466, 466);
-    lv_obj_center(watchface_mask2);
-    lv_obj_add_style(watchface_mask2, &watchface_base, 0);
-    lv_obj_set_style_bg_opa(watchface_mask2, LV_OPA_20, 0);
+    lv_obj_t * analog_mask2 = lv_obj_create(analog);
+    lv_obj_set_size(analog_mask2, 466, 466);
+    lv_obj_center(analog_mask2);
+    lv_obj_add_style(analog_mask2, &watchface_base, 0);
+    lv_obj_set_style_bg_opa(analog_mask2, LV_OPA_20, 0);
 
     //Minute line placement
     uint8_t i;
     for(i = 0; i < 60; i++) {
-        lv_obj_t * line = lv_line_create(watchface_mask2);
+        lv_obj_t * line = lv_line_create(analog_mask2);
 
         //Every THICKER_LINE_FREQ-th line make a different shade
         uint8_t shade = i%THICKER_LINE_FREQ==0 ? 3 : 1;
@@ -61,7 +63,7 @@ void pt_init_watchface(lv_obj_t** pt_screen)
 
     //Number placement
     for(i = 1; i <= 12; i++) {
-        lv_obj_t * number = lv_label_create(watchface_mask2);
+        lv_obj_t * number = lv_label_create(analog_mask2);
         lv_label_set_text_fmt(number, "%d", i);
         lv_obj_set_style_text_align(number, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_style_text_font(number, &lv_font_montserrat_48, 0);
@@ -74,42 +76,42 @@ void pt_init_watchface(lv_obj_t** pt_screen)
     }
 
     //Hour hand
-    watchface_hour = lv_line_create(watchface_mask2);
-    lv_obj_set_style_line_color(watchface_hour, lv_palette_darken(LV_PALETTE_RED, 4), 0);
-    lv_obj_set_style_line_width(watchface_hour, 4, 0);
-    lv_obj_set_style_line_rounded(watchface_hour, true, 0);
-    lv_line_set_points_mutable(watchface_hour, hour_points, 2);
-    lv_obj_set_size(watchface_hour, 466, 466);
+    analog_hour = lv_line_create(analog_mask2);
+    lv_obj_set_style_line_color(analog_hour, lv_palette_darken(LV_PALETTE_RED, 4), 0);
+    lv_obj_set_style_line_width(analog_hour, 4, 0);
+    lv_obj_set_style_line_rounded(analog_hour, true, 0);
+    lv_line_set_points_mutable(analog_hour, hour_points, 2);
+    lv_obj_set_size(analog_hour, 466, 466);
 
     //Minute hand
-    watchface_min = lv_line_create(watchface_mask2);
-    lv_obj_set_style_line_color(watchface_min, lv_palette_darken(LV_PALETTE_GREY, 1), 0);
-    lv_obj_set_style_line_width(watchface_min, 3, 0);
-    lv_obj_set_style_line_rounded(watchface_min, true, 0);
-    lv_line_set_points_mutable(watchface_min, min_points, 2);
-    lv_obj_set_size(watchface_min, 466, 466);
+    analog_min = lv_line_create(analog_mask2);
+    lv_obj_set_style_line_color(analog_min, lv_palette_darken(LV_PALETTE_GREY, 1), 0);
+    lv_obj_set_style_line_width(analog_min, 3, 0);
+    lv_obj_set_style_line_rounded(analog_min, true, 0);
+    lv_line_set_points_mutable(analog_min, min_points, 2);
+    lv_obj_set_size(analog_min, 466, 466);
 
     //Second hand
-    watchface_sec = lv_line_create(watchface_mask2);
-    lv_obj_set_style_line_color(watchface_sec, lv_palette_darken(LV_PALETTE_ORANGE, 1), 0);
-    lv_obj_set_style_line_width(watchface_sec, 2, 0);
-    lv_obj_set_style_line_rounded(watchface_sec, true, 0);
-    lv_line_set_points_mutable(watchface_sec, sec_points, 2);
-    lv_obj_set_size(watchface_sec, 466, 466);
+    analog_sec = lv_line_create(analog_mask2);
+    lv_obj_set_style_line_color(analog_sec, lv_palette_darken(LV_PALETTE_ORANGE, 1), 0);
+    lv_obj_set_style_line_width(analog_sec, 2, 0);
+    lv_obj_set_style_line_rounded(analog_sec, true, 0);
+    lv_line_set_points_mutable(analog_sec, sec_points, 2);
+    lv_obj_set_size(analog_sec, 466, 466);
 
     //Axis - that small white circle in the middle
-    lv_obj_t * watchface_axis = lv_obj_create(watchface_mask2);
-    lv_obj_set_size(watchface_axis, 15, 15);
-    lv_obj_center(watchface_axis);
-    lv_obj_add_style(watchface_axis, &watchface_base, 0);
-    lv_obj_set_style_bg_color(watchface_axis, lv_color_white(), 0);
+    lv_obj_t * analog_axis = lv_obj_create(analog_mask2);
+    lv_obj_set_size(analog_axis, 15, 15);
+    lv_obj_center(analog_axis);
+    lv_obj_add_style(analog_axis, &watchface_base, 0);
+    lv_obj_set_style_bg_color(analog_axis, lv_color_white(), 0);
 
-    pt_watchface_update_time();
-
-    *pt_screen = watchface;
+    analog_timer = lv_timer_create(pt_watchface_analog_update_time, 100, NULL);
+    lv_obj_add_event_cb(analog, pt_watchface_analog_remove_timer, LV_EVENT_DELETE, NULL);
+    return analog;
 }
 
-void pt_watchface_update_time(void)
+void pt_watchface_analog_update_time(lv_timer_t * timer)
 {
     //Get current time - down to the microsecond
     struct timeval now;
@@ -147,7 +149,11 @@ void pt_watchface_update_time(void)
     sec_points[1].y = (int32_t)(INNER_RADIUS-40)*sin(angle_sec)+DISPLAY_RADIUS;
 
     //Refresh hands
-    lv_obj_invalidate(watchface_hour);
-    lv_obj_invalidate(watchface_min);
-    lv_obj_invalidate(watchface_sec);
+    lv_obj_invalidate(analog_hour);
+    lv_obj_invalidate(analog_min);
+    lv_obj_invalidate(analog_sec);
+}
+
+void pt_watchface_analog_remove_timer(lv_event_t * event){
+    lv_timer_delete(analog_timer);
 }

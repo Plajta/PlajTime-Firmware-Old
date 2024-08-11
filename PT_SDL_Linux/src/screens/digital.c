@@ -1,4 +1,6 @@
-#include <math.h>
+#include <src/core/lv_obj_pos.h>
+#include <src/misc/lv_types.h>
+#include <src/widgets/label/lv_label.h>
 #include <time.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -8,9 +10,9 @@
 #include "digital.h"
 #include "styles.h"
 
-void pt_init_digital(lv_obj_t** pt_screen)
+lv_obj_t* pt_watchface_digital(void)
 {
-    digital = lv_obj_create(NULL);
+    lv_obj_t * digital = lv_obj_create(NULL);
     lv_obj_set_size(digital, 466, 466);
     lv_obj_center(digital);
     lv_obj_set_scrollbar_mode(digital, LV_SCROLLBAR_MODE_OFF);
@@ -33,27 +35,34 @@ void pt_init_digital(lv_obj_t** pt_screen)
     label_clock = lv_label_create(digital);
     label_date = lv_label_create(digital);
 
-    lv_label_set_text(label_clock, "00:00");
+    pt_watchface_digital_update_time();
+
+    lv_label_set_text_static(label_clock, time_string);
     lv_obj_align(label_clock, LV_ALIGN_CENTER, 0, -10);
 
-    lv_label_set_text(label_date, "0. 0. 0000");
+    lv_label_set_text(label_date, date_string);
     lv_obj_align(label_date, LV_ALIGN_CENTER, 0, 24);
 
     lv_obj_set_style_text_font(label_clock, &lv_font_montserrat_48, 0);
     lv_obj_set_style_text_font(label_date, &lv_font_montserrat_26, 0);
 
-    pt_digital_update_time();
+    digital_timer = lv_timer_create(pt_watchface_digital_tick, 100, NULL);
+    lv_obj_add_event_cb(digital, pt_watchface_digital_remove_timer, LV_EVENT_DELETE, NULL);
 
-    *pt_screen = digital;
+    return digital;
 }
 
-void pt_digital_update_time(void)
+void pt_watchface_digital_tick(lv_timer_t * timer){
+    pt_watchface_digital_update_time();
+}
+
+void pt_watchface_digital_update_time(void)
 {
     //Get current time - down to the microsecond
     struct timeval now;
     gettimeofday(&now, NULL);
     struct tm *tm_struct = localtime(&now.tv_sec);
-    uint8_t time_hour = (tm_struct->tm_hour)%12;
+    uint8_t time_hour = (tm_struct->tm_hour);
     uint8_t time_min = (tm_struct->tm_min);
     uint8_t time_sec = (tm_struct->tm_sec);
 
@@ -61,12 +70,14 @@ void pt_digital_update_time(void)
     uint8_t mon = (tm_struct->tm_mon) + 1;
     uint8_t day = tm_struct->tm_mday;
 
-    char time_string[6];
     sprintf(time_string, "%02d:%02d", time_hour, time_min);
 
-    char date_string[13];
     sprintf(date_string, "%d. %02d. %02d", day, mon, year);
 
-    lv_label_set_text(label_clock, time_string);
-    lv_label_set_text(label_date, date_string);
+    lv_obj_invalidate(label_clock);
+    lv_obj_invalidate(label_date);
+}
+
+void pt_watchface_digital_remove_timer(lv_event_t * event){
+    lv_timer_delete(digital_timer);
 }

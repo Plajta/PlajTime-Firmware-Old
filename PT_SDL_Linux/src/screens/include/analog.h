@@ -23,9 +23,12 @@ static lv_point_precise_t hour_points[2];
 static lv_point_precise_t min_points[2];
 static lv_point_precise_t sec_points[2];
 
-static lv_obj_t * watchface_hour;
-static lv_obj_t * watchface_min;
-static lv_obj_t * watchface_sec;
+static lv_obj_t * analog_hour;
+static lv_obj_t * analog_min;
+static lv_obj_t * analog_sec;
 
-void pt_init_watchface(lv_obj_t** pt_screen);
-void pt_watchface_update_time(void);
+static lv_timer_t * analog_timer;
+
+lv_obj_t* pt_watchface_analog(void);
+void pt_watchface_analog_update_time(lv_timer_t * timer);
+void pt_watchface_analog_remove_timer(lv_event_t * event);

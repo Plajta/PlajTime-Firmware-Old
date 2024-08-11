@@ -9,15 +9,11 @@
 #include "screens.h"
 #include "src/misc/lv_types.h"
 
-static const char *getenv_default(const char *name, const char *dflt)
-{
-    return getenv(name) ? : dflt;
-}
 
 static void lv_linux_disp_init(void)
 {
-    const int width = atoi(getenv("LV_SDL_VIDEO_WIDTH") ? : "466");
-    const int height = atoi(getenv("LV_SDL_VIDEO_HEIGHT") ? : "466");
+    const int width = 466;
+    const int height = 466;
 
     lv_sdl_window_create(width, height);
     lv_sdl_mouse_create();
@@ -26,7 +22,7 @@ static void lv_linux_disp_init(void)
 
 void pt_init(void){
     pt_init_styles();
-    pt_init_menus();
+    pt_init_screens();
 }
 
 int main(void)
@@ -36,13 +32,14 @@ int main(void)
     /*Linux display device init*/
     lv_linux_disp_init();
 
+    lv_obj_set_style_bg_color(lv_screen_active(), lv_color_black(), 0);
+
     pt_init();
 
     pt_splash();
 
     /*Handle LVGL tasks*/
     while(1) {
-        pt_update_time(); //Very temporary
         lv_timer_handler();
         usleep(5000);
     }
