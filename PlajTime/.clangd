@@ -1,0 +1,6 @@
+CompileFlags:
+    Add: [-I/home/andry/esp]
+    Remove: [-fno-shrink-wrap, -fstrict-volatile-bitfields, -fno-tree-switch-conversion, -mlongcalls]
+Diagnostics:
+  Suppress: pp_file_not_found
+
