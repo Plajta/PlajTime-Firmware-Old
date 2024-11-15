@@ -1,6 +1,5 @@
 CompileFlags:
-    Add: [-I/home/andry/esp]
+    Add: [-I/home/andry/esp/esp-idf, -I/home/andry/esp/esp-idf/components]
     Remove: [-fno-shrink-wrap, -fstrict-volatile-bitfields, -fno-tree-switch-conversion, -mlongcalls]
 Diagnostics:
   Suppress: pp_file_not_found
-
