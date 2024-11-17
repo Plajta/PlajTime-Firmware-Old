@@ -13,13 +13,13 @@ static const char *TAG = "PlajTime";
 
 #define LCD_SPI_HOST    SPI2_HOST
 
-#define LCD_PIN_CS            (GPIO_NUM_15)
-#define LCD_PIN_CLK           (GPIO_NUM_14)
-#define LCD_PIN_DATA0         (GPIO_NUM_13)
-#define LCD_PIN_DATA1         (GPIO_NUM_12)
-#define LCD_PIN_DATA2         (GPIO_NUM_2)
+#define LCD_PIN_CS            (GPIO_NUM_10)
+#define LCD_PIN_CLK           (GPIO_NUM_6)
+#define LCD_PIN_DATA0         (GPIO_NUM_7)
+#define LCD_PIN_DATA1         (GPIO_NUM_2)
+#define LCD_PIN_DATA2         (GPIO_NUM_5)
 #define LCD_PIN_DATA3         (GPIO_NUM_4)
-#define LCD_PIN_RST           (GPIO_NUM_16)
+#define LCD_PIN_RST           (GPIO_NUM_3) //ADC input but now mee ned test and do not fire
 
 #define LCD_H_RES   466
 #define LCD_V_RES   466
@@ -239,9 +239,8 @@ void app_main() {
         .data3_io_num = LCD_PIN_DATA3,
         .max_transfer_sz = LCD_H_RES * LCD_V_RES * LCD_BIT_PER_PIXEL / 8,
     };
-
     ESP_ERROR_CHECK(spi_bus_initialize(LCD_SPI_HOST, &lcd_bus_conf, SPI_DMA_CH_AUTO));
-
+    ESP_LOGI(TAG, "Spi bus inited!");
     spi_device_interface_config_t lcd_interface_conf = {
         .spics_io_num = LCD_PIN_CS,
         .clock_speed_hz = 80000000,
@@ -251,11 +250,15 @@ void app_main() {
     };
     spi_device_handle_t spi_lcd_handle;
     ESP_ERROR_CHECK(spi_bus_add_device(LCD_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle));
-    initLSD(spi_lcd_handle);
-    while (1) {
-        Fill_Display_24bit_Optimized2(spi_lcd_handle, 0xFFFFFF);
-        Fill_Display_24bit_Optimized2(spi_lcd_handle, 0xFF00FF);
-        Fill_Display_24bit_Optimized(spi_lcd_handle, 0xFFFFFF);
-        Fill_Display_24bit_Optimized(spi_lcd_handle, 0xFF00FF);
-    }
+    ESP_LOGI(TAG, "Spi device added!");
+
+
+
+    // initLSD(spi_lcd_handle);
+    // Fill_Display_24bit(spi_lcd_handle, 0xFF00FF);
+    // while (1) {
+    //     Fill_Display_24bit(spi_lcd_handle, 0xFF0000);
+    //     Fill_Display_24bit(spi_lcd_handle, 0x0000FF);
+    //     Fill_Display_24bit(spi_lcd_handle, 0x00FF00);
+    // }
 }
