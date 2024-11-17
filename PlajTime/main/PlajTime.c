@@ -2,8 +2,8 @@
 #include "freertos/task.h"
 #include "driver/spi_common.h"
 #include "driver/spi_master.h"
+#include "driver/i2c_master.h"
 #include "esp_log.h"
-#include "driver/gpio.h"
 #include <math.h>
 #include <stdbool.h>
 #include <string.h>
@@ -19,7 +19,6 @@ static const char *TAG = "PlajTime";
 #define LCD_PIN_DATA1         (GPIO_NUM_2)
 #define LCD_PIN_DATA2         (GPIO_NUM_5)
 #define LCD_PIN_DATA3         (GPIO_NUM_4)
-#define LCD_PIN_RST           (GPIO_NUM_3) //ADC input but now mee ned test and do not fire
 
 #define LCD_H_RES   466
 #define LCD_V_RES   466
@@ -58,21 +57,17 @@ void lsdSend(spi_device_handle_t spi, const uint8_t buf, bool keep_cs_active)
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
 }
 
-void initResetPin(){
-    gpio_reset_pin(LCD_PIN_RST);
-    gpio_set_direction(LCD_PIN_RST, GPIO_MODE_OUTPUT);
-}
-
-void initLSD(spi_device_handle_t spi) {
+void initLSD(spi_device_handle_t spi, i2c_master_dev_handle_t i2c) {
     // hw reset
-    initResetPin();
-    gpio_set_level(LCD_PIN_RST, 0);
+    uint8_t reset_high[] = {0b00000001, 0b00000010};
+    uint8_t reset_low[] = {0b00000001, 0b00000000};
+    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_low, 2, -1));
     vTaskDelay(pdMS_TO_TICKS(200));
-    gpio_set_level(LCD_PIN_RST, 1);
+    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_high, 2, -1));
     vTaskDelay(pdMS_TO_TICKS(100));
-    gpio_set_level(LCD_PIN_RST, 0);
+    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_low, 2, -1));
     vTaskDelay(pdMS_TO_TICKS(200));
-    gpio_set_level(LCD_PIN_RST, 1);
+    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_high, 2, -1));
     vTaskDelay(pdMS_TO_TICKS(50));
 
     lsdWriteCMD(spi, 2, (uint8_t[]){0xFE, 0x00}); // Switch the Manufacture Command Pages and User Commands sets
@@ -252,13 +247,36 @@ void app_main() {
     ESP_ERROR_CHECK(spi_bus_add_device(LCD_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle));
     ESP_LOGI(TAG, "Spi device added!");
 
+    i2c_master_bus_config_t i2c_mst_config = {
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .i2c_port = 0,
+        .scl_io_num = 21,
+        .sda_io_num = 8,
+        .glitch_ignore_cnt = 7,
+        .flags.enable_internal_pullup = true,
+    };
 
+    i2c_master_bus_handle_t bus_handle;
+    ESP_ERROR_CHECK(i2c_new_master_bus(&i2c_mst_config, &bus_handle));
 
-    // initLSD(spi_lcd_handle);
-    // Fill_Display_24bit(spi_lcd_handle, 0xFF00FF);
-    // while (1) {
-    //     Fill_Display_24bit(spi_lcd_handle, 0xFF0000);
-    //     Fill_Display_24bit(spi_lcd_handle, 0x0000FF);
-    //     Fill_Display_24bit(spi_lcd_handle, 0x00FF00);
-    // }
+    i2c_device_config_t dev_cfg = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = 0x21,
+        .scl_speed_hz = 100000,
+    };
+
+    i2c_master_dev_handle_t dev_handle;
+    ESP_ERROR_CHECK(i2c_master_bus_add_device(bus_handle, &dev_cfg, &dev_handle));
+
+    uint8_t init_pin_buf[] = {0b00000011, 0b11110101}; //Init register
+
+    ESP_ERROR_CHECK(i2c_master_transmit(dev_handle, init_pin_buf, 2, -1)); //Init reset pin
+
+    initLSD(spi_lcd_handle, dev_handle);
+    while (1) {
+        // Fill_Display_24bit_Optimized2(spi_lcd_handle, 0xFFFFFF);
+        // Fill_Display_24bit_Optimized2(spi_lcd_handle, 0xFF00FF);
+        Fill_Display_24bit(spi_lcd_handle, 0xFF0000);
+        Fill_Display_24bit(spi_lcd_handle, 0x0000FF);
+    }
 }
