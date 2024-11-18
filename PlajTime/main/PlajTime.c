@@ -6,6 +6,7 @@
 #include "esp_log.h"
 #include <math.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/types.h>
 
@@ -15,11 +16,10 @@ static const char *TAG = "PlajTime";
 
 #define LCD_PIN_CS            (GPIO_NUM_10)
 #define LCD_PIN_CLK           (GPIO_NUM_6)
-#define LCD_PIN_DATA0         (GPIO_NUM_7)
-#define LCD_PIN_DATA1         (GPIO_NUM_2)
+#define LCD_PIN_DATA0         (GPIO_NUM_2)
+#define LCD_PIN_DATA1         (GPIO_NUM_7)
 #define LCD_PIN_DATA2         (GPIO_NUM_5)
 #define LCD_PIN_DATA3         (GPIO_NUM_4)
-
 #define LCD_H_RES   466
 #define LCD_V_RES   466
 
@@ -70,6 +70,21 @@ void initLSD(spi_device_handle_t spi, i2c_master_dev_handle_t i2c) {
     ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_high, 2, -1));
     vTaskDelay(pdMS_TO_TICKS(50));
 
+    // // read state
+    // uint8_t rx_buf[2];
+    // memset(rx_buf, 0, 2);
+    // spi_transaction_t t;
+    // memset(&t, 0, sizeof(t));
+    // t.cmd = 0x03;                  // Command to send (e.g., 0x03 for "read")
+    // t.length = 8 * 3;              // 24 bit status cmd
+    // t.tx_buffer = (uint8_t[]){0x00, 0x0A, 0x00}; // Data to send (after command)
+    // t.rxlength = 2*8;
+    // t.rx_buffer = rx_buf;
+
+    // // Execute the transaction
+    // ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
+    // ESP_LOGI(TAG, "status: %i, %i", rx_buf[0], rx_buf[1]);
+
     lsdWriteCMD(spi, 2, (uint8_t[]){0xFE, 0x00}); // Switch the Manufacture Command Pages and User Commands sets
     lsdWriteCMD(spi, 2, (uint8_t[]){0xC4, 0x80}); // SPI write SRAM control
     lsdWriteCMD(spi, 2, (uint8_t[]){0x3A, 0x77}); // Pixel format
@@ -82,9 +97,24 @@ void initLSD(spi_device_handle_t spi, i2c_master_dev_handle_t i2c) {
     lsdWriteCMD(spi, 1, (uint8_t[]){0x11}); // Sleep out
     vTaskDelay(pdMS_TO_TICKS(120));
     lsdWriteCMD(spi, 1, (uint8_t[]){0x29}); // Display on
-    lsdWriteCMD(spi, 2, (uint8_t[]){0x51, 0xFF});  // Write Display Brightness
+    lsdWriteCMD(spi, 2, (uint8_t[]){0x51, 0x66});  // Write Display Brightness
 
     ESP_LOGI(TAG, "INIT DONE!");
+
+    // // read state
+    // // uint8_t rx_buf[2];
+    // memset(rx_buf, 0, 2);
+    // // spi_transaction_t t;
+    // memset(&t, 0, sizeof(t));
+    // t.cmd = 0x03;                  // Command to send (e.g., 0x03 for "read")
+    // t.length = 8 * 3;              // 24 bit status cmd
+    // t.tx_buffer = (uint8_t[]){0x00, 0x0A, 0x00}; // Data to send (after command)
+    // t.rxlength = 2*8;
+    // t.rx_buffer = rx_buf;
+
+    // // Execute the transaction
+    // ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
+    // ESP_LOGI(TAG, "status: %i, %i", rx_buf[0], rx_buf[1]);
 }
 
 void AMOLED_Block_Write(spi_device_handle_t spi, uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint16_t Yend){
@@ -170,7 +200,7 @@ void Fill_Display_24bit_Optimized(spi_device_handle_t spi, uint32_t color) {
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
 //send colors
     uint8_t color_data[3] = { color >> 16, color >> 8, color };
-    const int buffer_size = 40*32*3;
+    const int buffer_size = 32*32*3;
     uint8_t tx_buffer[buffer_size];
     for (int i = 0; i < buffer_size; i += 3) {
         memcpy(&tx_buffer[i], color_data, 3);
@@ -178,51 +208,13 @@ void Fill_Display_24bit_Optimized(spi_device_handle_t spi, uint32_t color) {
     t.tx_buffer = tx_buffer;
     t.length = buffer_size * 8;
     t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
-    for (int i = 0; i < 12*15; i++) {
+    for (int i = 0; i < 15*15; i++) {
             ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
     }
     // Release CS line
     spi_device_release_bus(spi);
-    ESP_LOGI(TAG, "FILL DONE Optimased!");
+    // ESP_LOGI(TAG, "FILL DONE Optimased!");
 }
-
-
-void Fill_Display_24bit_Optimized2(spi_device_handle_t spi, uint32_t color) {
-    for (int j = 0; j<15; j++){
-        int end_y = j*15;
-        if(end_y<LCD_V_RES){
-            AMOLED_Block_Write(spi, 0, LCD_H_RES, 0, end_y);
-        }else {
-            AMOLED_Block_Write(spi, 0, LCD_H_RES, 0, LCD_V_RES);
-        }
-    //write start
-        spi_transaction_t t;
-        memset(&t, 0, sizeof(t));
-        uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
-        t.length = sizeof(start_command) * 8;
-        t.tx_buffer = start_command;
-        t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
-
-        spi_device_acquire_bus(spi, portMAX_DELAY);
-
-        ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
-    //send colors
-        uint8_t color_data[3] = { color >> 16, color >> 8, color };
-        const int buffer_size = 32*32*3;
-        uint8_t tx_buffer[buffer_size];
-        for (int i = 0; i < buffer_size; i += 3) {
-            memcpy(&tx_buffer[i], color_data, 3);
-        }
-        t.tx_buffer = tx_buffer;
-        t.length = buffer_size * 8;
-        t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
-        ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
-        // Release CS line
-        spi_device_release_bus(spi);
-    }
-    ESP_LOGI(TAG, "FILL DONE Optimased2S!");
-}
-
 
 
 void app_main() {
@@ -241,7 +233,7 @@ void app_main() {
         .clock_speed_hz = 80000000,
         .mode = 0,
         .queue_size = 1,
-        .flags = SPI_DEVICE_NO_DUMMY | SPI_DEVICE_HALFDUPLEX,
+        .flags = SPI_DEVICE_NO_DUMMY | SPI_DEVICE_HALFDUPLEX,  // SPI_DEVICE_HALFDUPLEX
     };
     spi_device_handle_t spi_lcd_handle;
     ESP_ERROR_CHECK(spi_bus_add_device(LCD_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle));
@@ -274,9 +266,9 @@ void app_main() {
 
     initLSD(spi_lcd_handle, dev_handle);
     while (1) {
-        // Fill_Display_24bit_Optimized2(spi_lcd_handle, 0xFFFFFF);
-        // Fill_Display_24bit_Optimized2(spi_lcd_handle, 0xFF00FF);
-        Fill_Display_24bit(spi_lcd_handle, 0xFF0000);
-        Fill_Display_24bit(spi_lcd_handle, 0x0000FF);
+        Fill_Display_24bit_Optimized(spi_lcd_handle, 0xFF0000);
+        Fill_Display_24bit_Optimized(spi_lcd_handle, 0x00FF00);
+        Fill_Display_24bit_Optimized(spi_lcd_handle, 0xFFFFFF);
+        Fill_Display_24bit_Optimized(spi_lcd_handle, 0x0000FF);
     }
 }
