@@ -4,12 +4,11 @@
 #include "driver/spi_master.h"
 #include "driver/i2c_master.h"
 #include "esp_log.h"
-#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/types.h>
-
+#include "amoled_co5300.h"
 static const char *TAG = "PlajTime";
 
 #define LCD_SPI_HOST    SPI2_HOST
@@ -45,8 +44,7 @@ void lsdWriteCMD(spi_device_handle_t spi, int argc, uint8_t *argv) {
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
 }
 
-void lsdSend(spi_device_handle_t spi, const uint8_t buf, bool keep_cs_active)
-{
+void lsdSend(spi_device_handle_t spi, const uint8_t buf, bool keep_cs_active){
     spi_transaction_t t;
     memset(&t, 0, sizeof(t));
     t.length = 8;
@@ -70,21 +68,6 @@ void initLSD(spi_device_handle_t spi, i2c_master_dev_handle_t i2c) {
     ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_high, 2, -1));
     vTaskDelay(pdMS_TO_TICKS(50));
 
-    // // read state
-    // uint8_t rx_buf[2];
-    // memset(rx_buf, 0, 2);
-    // spi_transaction_t t;
-    // memset(&t, 0, sizeof(t));
-    // t.cmd = 0x03;                  // Command to send (e.g., 0x03 for "read")
-    // t.length = 8 * 3;              // 24 bit status cmd
-    // t.tx_buffer = (uint8_t[]){0x00, 0x0A, 0x00}; // Data to send (after command)
-    // t.rxlength = 2*8;
-    // t.rx_buffer = rx_buf;
-
-    // // Execute the transaction
-    // ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
-    // ESP_LOGI(TAG, "status: %i, %i", rx_buf[0], rx_buf[1]);
-
     lsdWriteCMD(spi, 2, (uint8_t[]){0xFE, 0x00}); // Switch the Manufacture Command Pages and User Commands sets
     lsdWriteCMD(spi, 2, (uint8_t[]){0xC4, 0x80}); // SPI write SRAM control
     lsdWriteCMD(spi, 2, (uint8_t[]){0x3A, 0x77}); // Pixel format
@@ -102,9 +85,9 @@ void initLSD(spi_device_handle_t spi, i2c_master_dev_handle_t i2c) {
     ESP_LOGI(TAG, "INIT DONE!");
 
     // // read state
-    // // uint8_t rx_buf[2];
+    // uint8_t rx_buf[2];
     // memset(rx_buf, 0, 2);
-    // // spi_transaction_t t;
+    // spi_transaction_t t;
     // memset(&t, 0, sizeof(t));
     // t.cmd = 0x03;                  // Command to send (e.g., 0x03 for "read")
     // t.length = 8 * 3;              // 24 bit status cmd
@@ -123,23 +106,6 @@ void AMOLED_Block_Write(spi_device_handle_t spi, uint16_t Xstart, uint16_t Xend,
 	lsdWriteCMD(spi, 5, (uint8_t[]){0x2A, Xstart>>8, Xstart&0xff, Xend>>8, Xend&0xff}); //Set Column Start Address
 	lsdWriteCMD(spi, 5, (uint8_t[]){0x2B, Ystart>>8, Ystart&0xff, Yend>>8, Yend&0xff}); //Set Row Start Address
 	lsdWriteCMD(spi, 1, (uint8_t[]){0x2C});//Memory Write
-}
-
-bool inOnCircle(int i, float radius){
-    static bool whats2write[15*15];
-    static bool saved = false;
-    radius = radius/15;
-    if (!saved){
-        for (int j = 0; j<15*15; j++){
-            int g = i/15.0;
-            int y = floor(g);
-            int x = g - y;
-            whats2write[i] = ((radius*radius) < (x*x + y*y));
-            ESP_LOGI(TAG, "Canculated! circle params");
-        }
-        saved = true;
-    }
-    return whats2write[i];
 }
 
 void Fill_Display_24bit(spi_device_handle_t spi, uint32_t color) {
@@ -217,7 +183,75 @@ void Fill_Display_24bit_Optimized(spi_device_handle_t spi, uint32_t color) {
 }
 
 
+
+struct Rect{
+    int x1;
+    int x2;
+    int y1;
+    int y2;
+    int timestofill;
+    uint32_t color;
+};
+
+#define WRITING_BUFFER_SIZE (32 * 32)
+void DrawFilledRect_24bit(spi_device_handle_t spi, struct Rect rect) {
+    // Set the rectangular area to fill on the display
+    AMOLED_Block_Write(spi, rect.x1, rect.x2, rect.y1, rect.y2);
+
+    // Initialize SPI transaction for the command
+    spi_transaction_t t;
+    memset(&t, 0, sizeof(t));
+
+    // Start command for initiating data write on the display
+    uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
+    t.length = sizeof(start_command) * 8;      // 4 bytes * 8 bits
+    t.tx_buffer = start_command;
+    t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
+
+    // Acquire SPI bus (retaining CS line) and transmit start command
+    spi_device_acquire_bus(spi, portMAX_DELAY);
+    ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
+
+    // Prepare color data in RGB format
+    uint8_t color_data[3] = {
+        (rect.color >> 16) & 0xFF,   // Red
+        (rect.color >> 8) & 0xFF,    // Green
+        rect.color & 0xFF            // Blue
+    };
+
+    // Calculate buffer size for RGB data and prepare buffer for filling the rectangle
+    const int buffer_size = WRITING_BUFFER_SIZE * 3;   // RGB per pixel
+    uint8_t tx_buffer[buffer_size];
+    for (int i = 0; i < buffer_size; i += 3) {
+        memcpy(&tx_buffer[i], color_data, 3);
+    }
+
+    // Set up SPI transaction for color data
+    t.tx_buffer = tx_buffer;
+    t.length = buffer_size * 8;                       // Convert byte length to bits
+    t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
+
+    // Send the color data multiple times to fill the entire rectangle
+    for (int i = 0; i < rect.timestofill; i++) {
+        ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
+    }
+
+    // Release the SPI bus after finishing the transaction
+    spi_device_release_bus(spi);
+
+    // Log message (optional)
+    // ESP_LOGI(TAG, "FILL DONE Rect!");
+}
+
+
+
+
+
+#define START_PX_1 57  // i think hard code is more faster that calculate sqrt every time, boot or idk
+#define END_PX_1 409
+#define AMOUNT_1 121
 void app_main() {
+// init SPI
     spi_bus_config_t lcd_bus_conf = {
         .sclk_io_num = LCD_PIN_CLK,
         .data0_io_num = LCD_PIN_DATA0,
@@ -238,7 +272,7 @@ void app_main() {
     spi_device_handle_t spi_lcd_handle;
     ESP_ERROR_CHECK(spi_bus_add_device(LCD_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle));
     ESP_LOGI(TAG, "Spi device added!");
-
+// i2c init
     i2c_master_bus_config_t i2c_mst_config = {
         .clk_source = I2C_CLK_SRC_DEFAULT,
         .i2c_port = 0,
@@ -265,10 +299,14 @@ void app_main() {
     ESP_ERROR_CHECK(i2c_master_transmit(dev_handle, init_pin_buf, 2, -1)); //Init reset pin
 
     initLSD(spi_lcd_handle, dev_handle);
-    while (1) {
-        Fill_Display_24bit_Optimized(spi_lcd_handle, 0xFF0000);
-        Fill_Display_24bit_Optimized(spi_lcd_handle, 0x00FF00);
-        Fill_Display_24bit_Optimized(spi_lcd_handle, 0xFFFFFF);
-        Fill_Display_24bit_Optimized(spi_lcd_handle, 0x0000FF);
-    }
+// Draw
+    struct Rect rect = {
+        .x1 = START_PX_1,
+        .x2 = END_PX_1,
+        .y1 = START_PX_1,
+        .y2 = END_PX_1,
+        .timestofill = AMOUNT_1,
+        .color = 0x00FFFF
+    };
+    DrawFilledRect_24bit(spi_lcd_handle, rect);
 }
