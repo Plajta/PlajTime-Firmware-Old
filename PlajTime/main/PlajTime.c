@@ -11,7 +11,6 @@ static const char *TAG = "PlajTime";
 
 #define LCD_SPI_HOST    SPI2_HOST
 
-#define LCD_PIN_CS            (GPIO_NUM_10)
 #define LCD_PIN_CLK           (GPIO_NUM_6)
 #define LCD_PIN_DATA0         (GPIO_NUM_2)
 #define LCD_PIN_DATA1         (GPIO_NUM_7)
