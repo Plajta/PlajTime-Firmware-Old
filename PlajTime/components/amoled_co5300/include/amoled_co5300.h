@@ -11,4 +11,5 @@
 
 spi_device_handle_t init_CO5300(i2c_master_dev_handle_t i2c);
 void Fill_Display_24bit_Optimized(spi_device_handle_t spi, uint32_t color);
+void flush_CO5300_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map)
 #endif
