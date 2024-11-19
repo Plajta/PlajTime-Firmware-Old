@@ -1,1 +1,14 @@
-void func(void);
+#ifndef AMOLED_CO5300_H
+#define AMOLED_CO5300_H
+
+#include "driver/i2c_types.h"
+#include "driver/spi_master.h"
+
+#define LCD_SPI_HOST    SPI2_HOST // must be imported from spiinit.h or something like that
+#define LCD_H_RES   466
+#define LCD_V_RES   466
+#define LCD_PIN_CS            (GPIO_NUM_10)
+
+spi_device_handle_t init_CO5300(i2c_master_dev_handle_t i2c);
+void Fill_Display_24bit_Optimized(spi_device_handle_t spi, uint32_t color);
+#endif
