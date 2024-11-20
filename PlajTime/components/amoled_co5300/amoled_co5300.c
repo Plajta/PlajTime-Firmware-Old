@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include "amoled_co5300.h"
+#include "ioe_tca6408a.h"
 
 static const char *TAG = "CO5300";
 
@@ -44,18 +45,17 @@ void lsdWriteCMD(spi_device_handle_t spi, int argc, uint8_t *argv) {
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &t));
 }
 
-spi_device_handle_t init_CO5300(i2c_master_dev_handle_t i2c)
+spi_device_handle_t init_CO5300(void)
 {
     spi_device_handle_t spi_lcd_handle = add_spi_CO5300_dev();
-    uint8_t reset_high[] = {0b00000001, 0b00000010};
-    uint8_t reset_low[] = {0b00000001, 0b00000000};
-    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_low, 2, -1));
+    ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
+    ioe_set_reg_pin(ioe_reg_output, 1, 0);
     vTaskDelay(pdMS_TO_TICKS(200));
-    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_high, 2, -1));
+    ioe_set_reg_pin(ioe_reg_output, 1, 1);
     vTaskDelay(pdMS_TO_TICKS(100));
-    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_low, 2, -1));
+    ioe_set_reg_pin(ioe_reg_output, 1, 0);
     vTaskDelay(pdMS_TO_TICKS(200));
-    ESP_ERROR_CHECK(i2c_master_transmit(i2c, reset_high, 2, -1));
+    ioe_set_reg_pin(ioe_reg_output, 1, 1);
     vTaskDelay(pdMS_TO_TICKS(50));
 
     lsdWriteCMD(spi_lcd_handle, 2, (uint8_t[]){0xFE, 0x00}); // Switch the Manufacture Command Pages and User Commands sets
