@@ -10,6 +10,7 @@
 #define LCD_H_RES   466
 #define LCD_V_RES   466
 #define LCD_PIN_CS            (GPIO_NUM_10)
+#define LVGL_BUFFER 466*23*3
 extern spi_device_handle_t spi_lcd_handle;
 void init_CO5300(i2c_master_dev_handle_t i2c);
 void Fill_Display_24bit_Optimized(uint32_t color);

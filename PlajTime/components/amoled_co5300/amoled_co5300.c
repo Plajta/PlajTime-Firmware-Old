@@ -147,7 +147,7 @@ void FlushBuff_CO5300(uint8_t* buff, int32_t x1, int32_t x2, int32_t y1, int32_t
 
 
 void Flush_CO5300_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
-    AMOLED_Block_Write(area->x1+1, area->x2-1, area->y1+1, area->y2-1);
+    AMOLED_Block_Write(area->x1, area->x2, area->y1, area->y2);
     spi_transaction_t t;
     memset(&t, 0, sizeof(t));
     uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
@@ -157,7 +157,7 @@ void Flush_CO5300_cb(lv_display_t * display, const lv_area_t * area, uint8_t * p
     spi_device_acquire_bus(spi_lcd_handle, portMAX_DELAY);
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
     t.tx_buffer = px_map;
-    t.length = sizeof(px_map);
+    t.length = LVGL_BUFFER * 8;
     t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
     spi_device_release_bus(spi_lcd_handle);

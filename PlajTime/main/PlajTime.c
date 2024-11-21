@@ -51,12 +51,10 @@ void app_main() {
     lv_init();
     init_CO5300(i2c_handle);
     // Fill_Display_24bit_Optimized(0XFFFFFF);
-    // uint8_t buffer[16 * 16 * 3]; // Example buffer
-    // size_t buffer_size = sizeof(buffer);
-    // memset(buffer, 0xFF, buffer_size);
-    // FlushBuff_CO5300(buffer, 100, 115, 100, 115, buffer_size);
-    lv_display_t * display = lv_display_create(100, 100);
-    static uint8_t buf1[16*16*3];
+    static uint8_t buf1[LVGL_BUFFER];
+    // memset(buf1, 0xFF, LVGL_BUFFER);
+    // FlushBuff_CO5300(buf1, 0, 465, 0, 22, LVGL_BUFFER);
+    lv_display_t * display = lv_display_create(466, 466);
     lv_display_set_buffers(display, buf1, NULL, sizeof(buf1), LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display, Flush_CO5300_cb);
     lv_obj_t * scr1 = lv_obj_create(NULL);
@@ -68,5 +66,6 @@ void app_main() {
     lv_screen_load(scr1);
     while (1){
         lv_task_handler();
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
