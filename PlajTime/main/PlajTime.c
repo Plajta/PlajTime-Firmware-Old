@@ -1,18 +1,18 @@
 #include "core/lv_obj.h"
 #include "display/lv_display.h"
 #include "driver/spi_common.h"
-#include "esp_log.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/types.h>
 #include "driver/i2c_types.h"
-#include "driver/i2c_master.h"
 #include "amoled_co5300.h"
+#include "ioe_tca6408a.h"
 #include "i2c.h"
 #include "lv_init.h"
 #include "lvgl.h"
 #include "widgets/label/lv_label.h"
+
 static const char *TAG = "PlajTime";
 
 #define LCD_SPI_HOST    SPI2_HOST
@@ -37,21 +37,12 @@ void app_main() {
         .max_transfer_sz = LCD_H_RES * LCD_V_RES * LCD_BIT_PER_PIXEL / 8,
     };
     ESP_ERROR_CHECK(spi_bus_initialize(LCD_SPI_HOST, &spi_bus_conf, SPI_DMA_CH_AUTO));
-    ESP_LOGI(TAG, "Spi bus inited!");
     i2c_master_bus_handle_t i2c_bus = init_i2c();
-    i2c_device_config_t dev_cfg = {
-        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
-        .device_address = 0x21,
-        .scl_speed_hz = 100000,
-    };
-    i2c_master_dev_handle_t i2c_handle;
-    ESP_ERROR_CHECK(i2c_master_bus_add_device(i2c_bus, &dev_cfg, &i2c_handle));
-    uint8_t init_pin_buf[] = {0b00000011, 0b11110101}; //Init register
-    ESP_ERROR_CHECK(i2c_master_transmit(i2c_handle, init_pin_buf, 2, -1)); //Init reset pin
+    ioe_init(i2c_bus);
 
     lv_init();
     static uint8_t buf1[LVGL_BUFFER];
-    init_CO5300(i2c_handle);
+    init_CO5300();
     // Fill_Display_24bit_Optimized(0xFF0000);
     lv_display_t * display = lv_display_create(466, 466);
     lv_display_set_buffers(display, buf1, NULL, sizeof(buf1), LV_DISPLAY_RENDER_MODE_PARTIAL);
