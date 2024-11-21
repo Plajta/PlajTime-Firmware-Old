@@ -1,7 +1,6 @@
 #ifndef AMOLED_CO5300_H
 #define AMOLED_CO5300_H
 
-#include "driver/i2c_types.h"
 #include "driver/spi_master.h"
 #include "misc/lv_area.h"
 #include "misc/lv_types.h"

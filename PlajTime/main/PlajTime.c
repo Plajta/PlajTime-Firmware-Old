@@ -1,13 +1,12 @@
 #include "driver/spi_common.h"
-#include "esp_log.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <sys/types.h>
 #include "driver/i2c_types.h"
-#include "driver/i2c_master.h"
 #include "amoled_co5300.h"
 #include "ioe_tca6408a.h"
 #include "i2c.h"
+
 static const char *TAG = "PlajTime";
 
 #define LCD_SPI_HOST    SPI2_HOST

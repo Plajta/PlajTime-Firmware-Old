@@ -1,5 +1,4 @@
 #include "amoled_co5300.h"
-#include "driver/i2c_master.h"
 #include "esp_log.h"
 #include <stdbool.h>
 #include <stdint.h>
