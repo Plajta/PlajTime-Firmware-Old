@@ -68,6 +68,7 @@ void init_CO5300(i2c_master_dev_handle_t i2c)
     lsdWriteCMD(2, (uint8_t[]){0x63, 0xFF}); // Adjust HBM mode brightness value.
     lsdWriteCMD(5, (uint8_t[]){0x2A, 0x00, 0x08, 0x01, 0xD9});  // Set column start adress idk why it in init
     lsdWriteCMD(5, (uint8_t[]){0x2B, 0x00, 0x00, 0x01, 0xD1});  // Set column row adress
+    lsdWriteCMD(2, (uint8_t[]){0x36, 0b00001000}); // Set memory access to BGR
     lsdWriteCMD(1, (uint8_t[]){0x11}); // Sleep out
     vTaskDelay(pdMS_TO_TICKS(120));
     lsdWriteCMD(1, (uint8_t[]){0x29}); // Display on
@@ -78,9 +79,8 @@ void init_CO5300(i2c_master_dev_handle_t i2c)
 
 
 void AMOLED_Block_Write(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint16_t Yend){
-	Xstart=Xstart+0x08;
-	Xend=Xend+0x08;
-	lsdWriteCMD(2, (uint8_t[]){0x36, 0b00001000}); // Set memory access to BGR
+	Xstart=Xstart+0x06;
+	Xend=Xend+0x06;
 	lsdWriteCMD(5, (uint8_t[]){0x2A, Xstart>>8, Xstart&0xff, Xend>>8, Xend&0xff}); //Set Column Start Address
 	lsdWriteCMD(5, (uint8_t[]){0x2B, Ystart>>8, Ystart&0xff, Yend>>8, Yend&0xff}); //Set Row Start Address
 	lsdWriteCMD(1, (uint8_t[]){0x2C});//Memory Write
@@ -148,7 +148,7 @@ void FlushBuff_CO5300(uint8_t* buff, int32_t x1, int32_t x2, int32_t y1, int32_t
 
 
 void Flush_CO5300_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
-    AMOLED_Block_Write(area->x1, area->x2, area->y1, area->y2+1);
+    AMOLED_Block_Write(area->x1, area->x2, area->y1, area->y2);
     spi_transaction_t t;
     memset(&t, 0, sizeof(t));
     uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
