@@ -147,7 +147,7 @@ void FlushBuff_CO5300(uint8_t* buff, int32_t x1, int32_t x2, int32_t y1, int32_t
 
 
 void Flush_CO5300_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
-    AMOLED_Block_Write(area->x1, area->x2, area->y1, area->y2);
+    AMOLED_Block_Write(area->x1, area->x2, area->y1-1, area->y2+1);
     spi_transaction_t t;
     memset(&t, 0, sizeof(t));
     uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
