@@ -82,20 +82,38 @@ void display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint
 	display_write_command((uint8_t[]){0x2C}, 1);//Memory Write
 }
 
-void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
-    display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
+void display_set_send_mode_1l(){
     spi_transaction_t t;
     memset(&t, 0, sizeof(t));
     uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
     t.length = sizeof(start_command) * 8;
     t.tx_buffer = start_command;
     t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
-    spi_device_acquire_bus(spi_lcd_handle, portMAX_DELAY);
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
-    t.tx_buffer = px_map;
-    t.length = LVGL_BUFFER * 8;
+}
+
+void display_set_send_mode_4l(){
+    spi_transaction_t t;
+    uint8_t start_command[] = {0x02, 0x00, 0x2C, 0x00};
+    t.length = sizeof(start_command) * 8;
+    t.tx_buffer = start_command;
     t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
+}
+
+void display_send_pixels_1l(uint8_t* pixels, size_t len){
+    spi_transaction_t t;
+    t.tx_buffer = pixels;
+    t.length = len;
+    t.flags = SPI_TRANS_CS_KEEP_ACTIVE;
+    ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
+}
+
+void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
+    display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
+    spi_device_acquire_bus(spi_lcd_handle, portMAX_DELAY);
+    display_set_send_mode_1l();
+    display_send_pixels_1l(px_map, LVGL_BUFFER * 8);
     spi_device_release_bus(spi_lcd_handle);
     lv_display_flush_ready(display);
 }
