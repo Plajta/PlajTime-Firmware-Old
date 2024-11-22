@@ -5,6 +5,12 @@
 #include "ioe_tca6408a.h"
 
 void ioe_init(i2c_master_bus_handle_t bus_handle) {
+    i2c_device_config_t dev_cfg = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = IOE_I2C_ADDRESS,
+        .scl_speed_hz = IOE_I2C_CLOCK,
+    };
+
     ESP_ERROR_CHECK(i2c_master_bus_add_device(bus_handle, &dev_cfg, &dev_handle));
 }
 

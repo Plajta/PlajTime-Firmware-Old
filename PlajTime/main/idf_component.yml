@@ -2,9 +2,7 @@ dependencies:
   lvgl/lvgl: "^9.2.2"
   idf:
     version: ">=4.1.0"
-  ioe_tca6408a:
-    path: "../components/ioe_tca6408a"
   amoled_co5300:
     path: "../components/amoled_co5300"
-  i2c:
-    path: "../components/i2c"
+  board:
+    path: "../components/board"
