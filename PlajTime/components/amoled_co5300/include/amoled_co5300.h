@@ -5,14 +5,30 @@
 #include "misc/lv_area.h"
 #include "misc/lv_types.h"
 
-#define LCD_SPI_HOST    SPI2_HOST // must be imported from spiinit.h or something like that
-#define LCD_H_RES   466
-#define LCD_V_RES   466
-#define LCD_PIN_CS            (GPIO_NUM_10)
-#define LVGL_BUFFER 466*22*3
 extern spi_device_handle_t spi_lcd_handle;
+
+struct InitCommand {
+    uint8_t* data;
+    size_t data_len_bytes;
+    TickType_t delay_after_ms;
+};
+
+static const struct InitCommand init_commands[] = {
+    {(uint8_t[]){0xFE, 0x00}, 2, 0}, // Switch the Manufacture Command Pages and User Commands sets
+    {(uint8_t[]){0xC4, 0x80}, 2, 0}, // SPI write SRAM control
+    {(uint8_t[]){0x3A, 0x77}, 2, 0}, // Pixel format
+    {(uint8_t[]){0x35, 0x00}, 2, 0}, // Tering efect on
+    {(uint8_t[]){0x53, 0x20}, 2, 0}, // Brightness Control Block On/Off. idk what it is
+    {(uint8_t[]){0x51, 0x00}, 2, 0}, // Write Display Brightness
+    {(uint8_t[]){0x63, 0xFF}, 2, 0}, // Adjust HBM mode brightness value.
+    {(uint8_t[]){0x2A, 0x00, 0x08, 0x01, 0xD9}, 5, 0}, // Set display size
+    {(uint8_t[]){0x2B, 0x00, 0x00, 0x01, 0xD1}, 5, 0}, // Set display size
+    {(uint8_t[]){0x36, 0b00001000}, 2, 0}, // Set memory access to BGR
+    {(uint8_t[]){0x11}, 1, 120}, // Sleep out
+    {(uint8_t[]){0x29}, 1, 0}, // Display on
+    {(uint8_t[]){0x51, 0x66}, 2, 0}, // Write Display Brightness
+
+};
 void init_CO5300(void);
-void Fill_Display_24bit_Optimized(uint32_t color);
-void FlushBuff_CO5300(uint8_t* buff, int32_t x1, int32_t x2, int32_t y1, int32_t y2, size_t buff_size);
-void Flush_CO5300_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map);
+void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map);
 #endif

@@ -31,6 +31,10 @@ i2c_master_bus_handle_t board_init_i2c(void) {
     return i2c_bus_handle;
 }
 
+void init_ioe_pins_direton(){
+    ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
+}
+
 void board_init(void) {
     board_init_spi();
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
