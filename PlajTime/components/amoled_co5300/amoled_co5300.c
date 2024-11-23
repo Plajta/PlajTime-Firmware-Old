@@ -19,7 +19,7 @@ spi_device_handle_t spi_lcd_handle;
 void add_spi_CO5300_dev(spi_device_handle_t *spi_lcd_handle) {
     spi_device_interface_config_t lcd_interface_conf = {
         .spics_io_num = DISPLAY_SPI_CS,          // Chip Select pin
-        .clock_speed_hz = 80 * 1000 * 1000, // 80 MHz clock
+        .clock_speed_hz = SPI_MASTER_FREQ_80M, // 80 MHz clock
         .mode = 0,                          // SPI mode 0
         .queue_size = 1,                    // Transaction queue size
         .command_bits = 8,
@@ -40,17 +40,6 @@ void display_send_spi(uint8_t cmd, uint8_t addr, uint8_t* data, size_t data_len)
         .length = (data != NULL ? data_len * 8 : 0),
     };
 
-    ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
-}
-
-void display_send_spi_continues(uint8_t cmd, uint8_t addr, uint8_t* data, size_t data_len) {
-    spi_transaction_t t = {
-        .cmd = cmd,
-        .addr = addr,
-        .tx_buffer = data,
-        .length = (data != NULL ? data_len * 8 : 0),
-        .flags = SPI_TRANS_CS_KEEP_ACTIVE
-    };
     ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
 }
 
@@ -85,11 +74,21 @@ void display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint
 	display_send_spi(CMD_WRITE, ADR_SET_ROW_START, row_data, 4);
 }
 
+void display_send_pixels(uint8_t* data, size_t data_len) {
+    spi_transaction_t t = {
+        .cmd = CMD_WRITE_QUAD_SPI_24CLK,
+        .addr = ADR_START_PIXEL_WRITE, // mby in future use continuous write
+        .tx_buffer = data,
+        .length = (data != NULL ? data_len * 8 : 0),
+        .flags = SPI_TRANS_CS_KEEP_ACTIVE | SPI_TRANS_MODE_QIO
+    };
+    ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
+}
 
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
     spi_device_acquire_bus(spi_lcd_handle, portMAX_DELAY);
-    display_send_spi_continues(CMD_WRITE, ADR_START_PIXEL_WRITE, px_map, LVGL_BUFFER);
+    display_send_pixels(px_map, LVGL_BUFFER); // mby in future use continuous write
     spi_device_release_bus(spi_lcd_handle);
     lv_display_flush_ready(display);
 }
