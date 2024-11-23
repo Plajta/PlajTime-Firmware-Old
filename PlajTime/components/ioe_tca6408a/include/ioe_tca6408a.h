@@ -19,7 +19,7 @@ enum ioe_direction{
     ioe_dir_input
 };
 
-// Move pins definion to separate board component
+// Move pins definition to separate board component
 enum ioe_pins {
     ioe_imu_int,
     ioe_dp_res,
