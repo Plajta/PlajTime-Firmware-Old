@@ -1,9 +1,11 @@
 #include <soc/gpio_num.h>
+#include <time.h>
 #include "board.h"
 #include "driver/i2c_types.h"
 #include "driver/spi_common.h"
 #include "driver/i2c_master.h"
 #include "ioe_tca6408a.h"
+#include "touch_chsc6x.h"
 
 void board_init_spi(void) {
     spi_bus_config_t spi_bus_conf = {
@@ -39,4 +41,5 @@ void board_init(void) {
     board_init_spi();
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     ioe_init(i2c_bus_handle);
+    touch_init(i2c_bus_handle);
 }
