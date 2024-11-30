@@ -6,6 +6,8 @@
 #include "driver/i2c_master.h"
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
+#include "pic_bq2562x.h"
+#include "esp_log.h"
 
 void board_init_spi(void) {
     spi_bus_config_t spi_bus_conf = {
@@ -42,4 +44,6 @@ void board_init(void) {
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     ioe_init(i2c_bus_handle);
     touch_init(i2c_bus_handle);
+    BQ2562x_init(i2c_bus_handle);
+    ESP_LOGI("Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
 }
