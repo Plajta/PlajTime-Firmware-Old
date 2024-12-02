@@ -11,13 +11,14 @@
 #define ADR_READ_CORDS 0x00
 
 
-struct Cords{
+struct TouchData{
     int x;
     int y;
     bool pressed;
 };
 
 void touch_init(i2c_master_bus_handle_t bus_handle);
-void touch_get_cords(struct Cords* cords);
+void touch_set_callback(void (*cb)(), void* args);
+struct TouchData touch_get_data(void);
 void touch_lvgl_cb (lv_indev_t * indev, lv_indev_data_t * data);
 #endif

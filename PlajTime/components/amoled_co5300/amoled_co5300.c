@@ -1,6 +1,7 @@
 #include "amoled_co5300.h"
 #include "co5300_registers.h"
 #include "display/lv_display.h"
+#include "driver/spi_master.h"
 #include "esp_log.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -80,15 +81,13 @@ void display_send_pixels(uint8_t* data, size_t data_len) {
         .addr = ADR_START_PIXEL_WRITE, // mby in future use continuous write
         .tx_buffer = data,
         .length = (data != NULL ? data_len * 8 : 0),
-        .flags = SPI_TRANS_CS_KEEP_ACTIVE | SPI_TRANS_MODE_QIO
+        .flags = SPI_TRANS_MODE_QIO,
     };
-    ESP_ERROR_CHECK(spi_device_polling_transmit(spi_lcd_handle, &t));
+    ESP_ERROR_CHECK(spi_device_queue_trans(spi_lcd_handle, &t, portMAX_DELAY));
 }
 
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
-    spi_device_acquire_bus(spi_lcd_handle, portMAX_DELAY);
     display_send_pixels(px_map, LVGL_BUFFER); // mby in future use continuous write
-    spi_device_release_bus(spi_lcd_handle);
-    lv_display_flush_ready(display);
+    lv_display_flush_ready(display); // it must be in callback but in call back it doesnt works idk why
 }

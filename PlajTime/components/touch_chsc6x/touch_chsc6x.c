@@ -13,14 +13,20 @@ void touch_init(i2c_master_bus_handle_t bus_handle) {
     };
     ESP_ERROR_CHECK(i2c_master_bus_add_device(bus_handle, &dev_cfg, &touch_dev_handle));
     gpio_set_direction(TOUCH_INT_GPIO,  GPIO_MODE_INPUT);
+    gpio_set_intr_type(TOUCH_INT_GPIO, GPIO_INTR_POSEDGE);
+    gpio_install_isr_service(0);
+}
+
+void touch_set_callback(void (*cb)(), void* args){
+    gpio_isr_handler_add(TOUCH_INT_GPIO, cb, args);
 }
 
 bool touch_is_int(){
     return !gpio_get_level(TOUCH_INT_GPIO);
 }
 
-struct Cords touch_canculate_cords(uint8_t* buff){
-    struct Cords cords = {0,0,0};
+struct TouchData touch_canculate_cords(uint8_t* buff){
+    struct TouchData touch_data = {0,0,0};
     uint8_t sector_byte = buff[0];
     uint8_t x = buff[1];
     uint8_t y = buff[2];
@@ -29,27 +35,25 @@ struct Cords touch_canculate_cords(uint8_t* buff){
     int sector_index = (sector_base - 0x10) / 0x40;
     bool X_mutiply = (sector_index & 0b01);
     bool Y_mutiply = (sector_index & 0b10);
-    cords.x = (X_mutiply * 0xFF) + x;
-    cords.y = (Y_mutiply * 0xFF) + y;
-    cords.pressed = pressed;
-    return cords;
+    touch_data.x = (X_mutiply * 0xFF) + x;
+    touch_data.y = (Y_mutiply * 0xFF) + y;
+    touch_data.pressed = pressed;
+    return touch_data;
 }
 
-void touch_get_cords(struct Cords* cords){
-    if (!touch_is_int()) return;
+struct TouchData touch_get_data(void){
     uint8_t rx_buf[TOUCH_READ_LEN];
     i2c_master_transmit_receive(touch_dev_handle,
         (uint8_t[]){ADR_READ_CORDS}, 1, rx_buf, TOUCH_READ_LEN, -1);
-    *cords = touch_canculate_cords(rx_buf);
+    return touch_canculate_cords(rx_buf);
 }
 
 
 void touch_lvgl_cb (lv_indev_t * indev, lv_indev_data_t * data){
-    if (!touch_is_int()) return;
-    struct Cords cords = {0,0,0};
-    touch_get_cords(&cords);
-    data->point.x = cords.x;
-    data->point.y = cords.y;
-    data->state = LV_INDEV_STATE_PRESSED;
-    printf("touched! %i, %i \n", cords.x, cords.y);
+    if (touch_is_int()){
+        struct TouchData touch_data = touch_get_data();
+        data->point.x = touch_data.x;
+        data->point.y = touch_data.y;
+        data->state = touch_data.pressed;
+    }
 }
