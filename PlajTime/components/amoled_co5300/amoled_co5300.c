@@ -78,7 +78,7 @@ void display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint
 void display_send_pixels(uint8_t* data, size_t data_len) {
     spi_transaction_t t = {
         .cmd = CMD_WRITE_QUAD_SPI_24CLK,
-        .addr = ADR_START_PIXEL_WRITE, // mby in future use continuous write
+        .addr = ADR_START_PIXEL_WRITE,
         .tx_buffer = data,
         .length = (data != NULL ? data_len * 8 : 0),
         .flags = SPI_TRANS_MODE_QIO,
@@ -87,7 +87,10 @@ void display_send_pixels(uint8_t* data, size_t data_len) {
 }
 
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
+    // ESP_LOGI(TAG, "flushed! X: %"PRIu32" -> %"PRIu32"(%"PRIu32"), Y: %"PRIu32" -> %"PRIu32"(%"PRIu32")", area->x1, area->x2,((area->x2+1) - area->x1), area->y1, area->y2, ((area->y2+1) - area->y1));
+    size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
-    display_send_pixels(px_map, LVGL_BUFFER); // mby in future use continuous write
-    lv_display_flush_ready(display); // it must be in callback but in call back it doesnt works idk why
+    display_send_pixels(px_map, writesize); // mby in future use continuous write
+     // it must be in callback but in call back it doesnt works idk why
+    lv_display_flush_ready(display);
 }
