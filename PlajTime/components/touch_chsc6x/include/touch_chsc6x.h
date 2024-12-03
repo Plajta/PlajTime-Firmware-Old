@@ -8,7 +8,7 @@
 #define TOUCH_I2C_CLOCK 100000
 
 #define TOUCH_READ_LEN 5
-#define ADR_READ_CORDS 0x00
+#define ADR_READ_CORDS 0x5D
 
 
 struct TouchData{
