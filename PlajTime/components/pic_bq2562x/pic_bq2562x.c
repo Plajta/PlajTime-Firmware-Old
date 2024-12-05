@@ -375,5 +375,5 @@ void BQ2562x_setupADC(bool enable, BQ2562x_ADCRate rate, BQ2562x_ADCSampling sam
         value |= (uint8_t)(average) << ADC_Control_ADC_AVG.start;
         value |= (uint8_t)(averageInit) << ADC_Control_ADC_AVG_INIT.start;
     }
-    return BQ2562x_writeReg(ADC_Control, value);
+    BQ2562x_writeReg(ADC_Control, value);
 }
