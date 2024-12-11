@@ -9,9 +9,9 @@
 #include "freertos/task.h"
 
 static i2c_master_dev_handle_t touch_dev_handle;
-static QueueHandle_t touch_evt_queue = NULL;
 static touch_data_t touch_buf; // touch can be as array of touches
 static SemaphoreHandle_t touch_mutex;
+static touch_data_t last_touch = {0,0,0};
 
 touch_data_t touch_calculate_cords(uint8_t* buff){
     touch_data_t touch_data = {0,0,false};
@@ -38,25 +38,24 @@ bool are_touches_same(touch_data_t touchA, touch_data_t touchB){
     return (touchA.x == touchB.x && touchA.y == touchB.y && touchA.pressed == touchB.pressed);
 }
 
-static void IRAM_ATTR touch_isr_handler(void* arg){
-    bool argument = (bool)arg;
-    xQueueSendFromISR(touch_evt_queue, &argument, NULL);
+bool touch_int_is_up(){
+    return !gpio_get_level(TOUCH_INT_GPIO);
 }
 
 static void touch_task(void* arg){
-    uint32_t io_num;
-    touch_data_t last_touch = {0,0,0};
-    touch_data_t touch_now = {0,0,0};
-    while (true) {
-        if (xQueueReceive(touch_evt_queue, &io_num, portMAX_DELAY)) {
-            touch_now = touch_get_data();
-            if (!are_touches_same(last_touch, touch_now)){
-                xSemaphoreTake(touch_mutex, portMAX_DELAY);
-                touch_buf = touch_now;
-                xSemaphoreGive(touch_mutex);
-            }
+    if(touch_int_is_up()){
+        touch_data_t touch_now = touch_get_data();
+        if (!are_touches_same(last_touch, touch_now)){
+            xSemaphoreTake(touch_mutex, portMAX_DELAY);
+            touch_buf = touch_now;
+            xSemaphoreGive(touch_mutex);
         }
     }
+    vTaskDelete(NULL);
+}
+
+static void IRAM_ATTR touch_isr_handler(void* arg){
+    xTaskCreate(touch_task, "touch_task", TOUCH_TASK_STACK_SIZE, NULL, 10, NULL);
 }
 
 void touch_lvgl_cb (lv_indev_t * indev, lv_indev_data_t * data){
@@ -102,14 +101,8 @@ void touch_init_gpio_int(){
     gpio_isr_handler_add(TOUCH_INT_GPIO, touch_isr_handler, 0);
 }
 
-void create_touch_task(){
-    touch_evt_queue = xQueueCreate(1, sizeof(bool));
-    xTaskCreate(touch_task, "touch_task", TOUCH_TASK_STACK_SIZE, NULL, 10, NULL);
-}
-
 void touch_init(i2c_master_bus_handle_t bus_handle) {
     init_i2c_dev(bus_handle);
     create_touch_mutex();
     touch_init_gpio_int();
-    create_touch_task();
 }
