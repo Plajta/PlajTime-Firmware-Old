@@ -8,10 +8,9 @@
 #include <time.h>
 #include "amoled_co5300.h"
 #include "board.h"
-#include "esp_log.h"
 #include "indev/lv_indev.h"
 #include "lv_init.h"
-#include "lvgl.h"
+#include "lvgl.h" // IWYU pragma: keep
 #include "touch_chsc6x.h"
 #include "widgets/label/lv_label.h"
 #include "freertos/task.h"

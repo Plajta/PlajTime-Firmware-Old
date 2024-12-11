@@ -3,7 +3,7 @@
 #include "driver/i2c_master.h"
 #include "esp_log.h"
 #include "hal/gpio_types.h"
-#include "freertos/FreeRTOS.h"
+#include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
