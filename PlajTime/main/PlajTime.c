@@ -72,6 +72,7 @@ void app_main() {
     lv_indev_t * indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(indev, touch_lvgl_cb);
+    // lv_indev_set_mode(indev, LV_INDEV_MODE_EVENT);
     // TICK TIMER
     const esp_timer_create_args_t lvgl_tick_timer_args = {
         .callback = &increase_lvgl_tick,
