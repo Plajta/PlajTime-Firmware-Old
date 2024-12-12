@@ -92,5 +92,4 @@ void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * 
     display_send_pixels(px_map, writesize); // mby in future use continuous write
      // it must be in callback but in call back it doesnt works idk why
     lv_display_flush_ready(display);
-    ESP_LOGI(TAG, "flushed! X: %"PRIu32" -> %"PRIu32", Y: %"PRIu32" -> %"PRIu32"", area->x1, area->x2, area->y1, area->y2);
 }

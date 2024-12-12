@@ -10,7 +10,6 @@
 #include "lv_init.h"
 #include "lvgl.h" // IWYU pragma: keep
 #include "touch_chsc6x.h"
-#include "esp_attr.h"
 #include "lv_init.h"
 #include "gui.h"
 
