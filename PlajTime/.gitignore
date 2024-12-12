@@ -2,3 +2,5 @@ dependencies.lock
 managed_components/
 build/
 .cache/
+sdkconfig
+sdkconfig.old
