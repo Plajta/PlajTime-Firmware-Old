@@ -5,6 +5,7 @@
 #include "driver/spi_master.h"
 #include "misc/lv_area.h"
 #include "misc/lv_types.h"
+
 extern spi_device_handle_t spi_lcd_handle;
 
 #define DELAY_MS(ms) vTaskDelay(pdMS_TO_TICKS(ms))

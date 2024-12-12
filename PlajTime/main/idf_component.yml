@@ -8,3 +8,5 @@ dependencies:
     path: "../components/amoled_co5300"
   board:
     path: "../components/board"
+  gui:
+    path: "../components/gui"
