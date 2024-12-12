@@ -1,5 +1,7 @@
 dependencies:
-  lvgl/lvgl: "^9.2.2"
+  lvgl/lvgl:
+    git: https://github.com/lvgl/lvgl.git
+    version: master
   idf:
     version: ">=4.1.0"
   amoled_co5300:

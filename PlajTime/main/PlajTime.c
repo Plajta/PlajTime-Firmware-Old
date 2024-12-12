@@ -56,6 +56,13 @@ void test_display(int side){
     display_send_pixels(buff, size_2);
 }
 
+void rounder_event_cb(lv_event_t * e)
+{
+    lv_area_t * a = lv_event_get_invalidated_area(e);
+    a->x1 = a->x1 & (~0x1); /* Ensure x1 is even */
+    a->x2 = a->x2 | 0x1;    /* Ensure x2 is odd */
+}
+
 void app_main() {
     board_init();
     lv_init();
@@ -67,6 +74,7 @@ void app_main() {
     lv_display_t * display = lv_display_create(466, 466);
     lv_display_set_buffers(display, buf1, buf2, LVGL_BUFFER, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display, display_flush_cb);
+    lv_display_add_event_cb(display, rounder_event_cb, LV_EVENT_INVALIDATE_AREA, NULL);
     // TOUCH
     lv_indev_t * indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
