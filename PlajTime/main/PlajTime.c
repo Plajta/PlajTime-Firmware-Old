@@ -26,15 +26,6 @@
 
 // static const char *TAG = "PlajTime";
 
-void touchtask(void *pvParameter){
-    lv_indev_read(pvParameter);
-    vTaskDelete(NULL);
-}
-
-void touch_cb(void* arg){
-    xTaskCreate(touchtask, "touchtask", 2048, arg, 5, NULL);
-}
-
 void rounder_event_cb(lv_event_t * e)
 {
     lv_area_t * a = lv_event_get_invalidated_area(e);
@@ -45,11 +36,9 @@ void rounder_event_cb(lv_event_t * e)
 void app_main() {
     board_init();
     lv_init();
-
     static uint8_t buf1[LVGL_BUFFER];
     static uint8_t buf2[LVGL_BUFFER];
     init_CO5300();
-
     // DISPLAY
     lv_display_t * display = lv_display_create(466, 466);
     lv_display_set_buffers(display, buf1, buf2, LVGL_BUFFER, LV_DISPLAY_RENDER_MODE_PARTIAL);
