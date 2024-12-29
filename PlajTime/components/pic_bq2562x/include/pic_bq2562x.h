@@ -166,10 +166,10 @@ void BQ2562x_setITERM(uint16_t current);
 
 void BQ2562x_setupADC(
     bool enable, 
-    BQ2562x_ADCRate rate, 
-    BQ2562x_ADCSampling sampling, 
-    BQ2562x_ADCAverage average, 
-    BQ2562x_ADCAverageInit averageInit
+    BQ2562x_ADCRate rate = BQ2562X_ADC_RATE_CONTINUOUS, 
+    BQ2562x_ADCSampling sampling = BQ2562X_ADC_SAMPLING_9_BITS, 
+    BQ2562x_ADCAverage average = BQ2562X_ADC_AVERAGE_SINGLE, 
+    BQ2562x_ADCAverageInit averageInit = BQ2562X_ADC_AVERAGE_INIT_EXISTING
 );
 
 #endif

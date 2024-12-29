@@ -35,6 +35,16 @@ i2c_master_bus_handle_t board_init_i2c(void) {
     return i2c_bus_handle;
 }
 
+void update_charger_ADC(void) {
+    BQ2562x_setupADC(true, BQ2562X_ADC_RATE_ONESHOT, BQ2562X_ADC_SAMPLING_10_BITS);
+}
+
+void charger_interrupt_handler() {
+    if (BQ2562x_readReg(Charger_Flag_0) & 1<<6) {
+        bool adc_done = true
+    }
+}
+
 void init_ioe_pins_direton(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
@@ -45,5 +55,7 @@ void board_init(void) {
     ioe_init(i2c_bus_handle);
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
+    BQ2562x_setChargeCurrent(140);
+    BQ2562x_enableTS(false);
     ESP_LOGI("Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
 }
