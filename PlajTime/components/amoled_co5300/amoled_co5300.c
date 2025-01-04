@@ -12,6 +12,7 @@
 #include "amoled_co5300.h"
 #include "ioe_tca6408a.h"
 #include "board.h"
+//#include "esp_timer.h"
 static const char *TAG = "CO5300";
 
 spi_device_handle_t spi_lcd_handle;
@@ -86,10 +87,10 @@ void display_send_pixels(uint8_t* data, size_t data_len) {
 }
 
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
-    // ESP_LOGI(TAG, "flushed! X: %"PRIu32" -> %"PRIu32"(%"PRIu32"), Y: %"PRIu32" -> %"PRIu32"(%"PRIu32")", area->x1, area->x2,((area->x2+1) - area->x1), area->y1, area->y2, ((area->y2+1) - area->y1));
     size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
     display_send_pixels(px_map, writesize); // mby in future use continuous write
-     // it must be in callback but in call back it doesnt works idk why
+    // it must be in callback but in call back it doesnt works idk why
+    // ESP_LOGI(TAG, "flushed! X: %"PRIu32" -> %"PRIu32"(%"PRIu32"), Y: %"PRIu32" -> %"PRIu32"(%"PRIu32"), Time:%"PRIu64"", area->x1, area->x2,((area->x2+1) - area->x1), area->y1, area->y2, ((area->y2+1) - area->y1), esp_timer_get_time());
     lv_display_flush_ready(display);
 }

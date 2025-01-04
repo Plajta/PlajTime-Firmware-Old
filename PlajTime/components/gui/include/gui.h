@@ -12,7 +12,7 @@ typedef lv_obj_t* (*gui_screen_cb_t)(void);
 #define PERIOD_MS 2
 #define LVGL_TASK_STACK_SIZE (4 * 1024)
 #define LVGL_TASK_PRIORITY 2
-#define LVGL_TASK_MAX_DELAY 500
+#define LVGL_TASK_MAX_DELAY 33
 
 static SemaphoreHandle_t gui_mux = NULL;
 

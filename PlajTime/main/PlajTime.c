@@ -31,6 +31,7 @@ void app_main() {
     // DISPLAY
     lv_display_t * display = lv_display_create(466, 466);
     lv_display_set_buffers(display, buf1, buf2, LVGL_BUFFER, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_antialiasing(display, false);
     lv_display_set_flush_cb(display, display_flush_cb);
     lv_display_add_event_cb(display, rounder_event_cb, LV_EVENT_INVALIDATE_AREA, NULL);
     // TOUCH
