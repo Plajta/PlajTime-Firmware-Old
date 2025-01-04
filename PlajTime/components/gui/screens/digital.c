@@ -51,7 +51,6 @@ void watchface_digital_tick(lv_timer_t * timer){
 
 void watchface_digital_update_time(void)
 {
-    ESP_LOGI("KOule","TICK");
     //Get current time - down to the microsecond
     struct timeval now;
     gettimeofday(&now, NULL);

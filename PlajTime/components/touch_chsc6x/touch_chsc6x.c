@@ -64,7 +64,6 @@ void touch_lvgl_cb (lv_indev_t * indev, lv_indev_data_t * data){
     data->point.x = touch_data.x;
     data->point.y = touch_data.y;
     data->state = touch_data.pressed;
-    ESP_LOGE("Touch", "Please...");
     xSemaphoreGive(touch_mutex);
 }
 
