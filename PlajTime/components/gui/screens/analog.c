@@ -6,11 +6,10 @@
 #include <math.h>
 #include <sys/time.h>
 
-lv_obj_t * analog;
-
-void watchface_analog_init(void) {
+lv_obj_t* watchface_analog_init(void)
+{
     //Background
-    analog = lv_obj_create(NULL);
+    lv_obj_t* analog = lv_obj_create(NULL);
     lv_obj_set_size(analog, 466, 466);
     lv_obj_center(analog);
     lv_obj_remove_flag(analog, LV_OBJ_FLAG_SCROLLABLE);
@@ -99,6 +98,8 @@ void watchface_analog_init(void) {
 
     analog_timer = lv_timer_create(watchface_analog_update_time, 10, NULL);
     lv_obj_add_event_cb(analog, watchface_analog_remove_timer, LV_EVENT_DELETE, NULL);
+
+    return analog;
 }
 
 void watchface_analog_update_time(lv_timer_t * timer)

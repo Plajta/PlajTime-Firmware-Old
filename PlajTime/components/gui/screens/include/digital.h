@@ -13,7 +13,7 @@ static lv_timer_t * digital_timer;
 static char time_string[9];
 static char date_string[13];
 
-void watchface_digital_init(void);
+lv_obj_t* watchface_digital_init(void);
 void watchface_digital_tick(lv_timer_t * timer);
 void watchface_digital_update_time(void);
 void watchface_digital_remove_timer(lv_event_t * event);

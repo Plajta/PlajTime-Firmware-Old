@@ -1,9 +1,17 @@
+#include <src/display/lv_display.h>
+#include "core/lv_obj_event.h"
 #include "draw/lv_draw_rect.h"
 #include "misc/lv_timer.h"
 #include "esp_timer.h"
 #include "gui.h"
 
+// Screens
+#include "analog.h"
+#include "digital.h"
+
 lv_style_t watchface_base;
+
+gui_screen_cb_t gui_screens[SCREENS_WIDTH][SCREENS_HEIGHT];
 
 void gui_increase_lvgl_tick() {
     /* Tell LVGL how many milliseconds has elapsed */
@@ -41,6 +49,54 @@ void gui_task() {
     }
 }
 
+void gui_swipe_event(lv_event_t * e)
+{
+    //lv_obj_t * screen = lv_event_get_current_target(e);
+    lv_screen_load_anim_t anim;
+    uint8_t new_x = screen_x;
+    uint8_t new_y = screen_y;
+    lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
+    switch(dir) {
+        // TODO: FIX UNDER AND OVERFLOW
+        case LV_DIR_LEFT:
+            new_x++;
+            anim = LV_SCR_LOAD_ANIM_OVER_LEFT;
+            break;
+        case LV_DIR_RIGHT:
+            new_x--;
+            anim = LV_SCR_LOAD_ANIM_OVER_RIGHT;
+            break;
+        case LV_DIR_TOP:
+            new_y++;
+            anim = LV_SCR_LOAD_ANIM_OVER_TOP;
+            break;
+        case LV_DIR_BOTTOM:
+            new_y--;
+            anim = LV_SCR_LOAD_ANIM_OVER_BOTTOM;
+            break;
+        default:
+            anim = LV_SCR_LOAD_ANIM_NONE;
+            break;
+    }
+    gui_screen_transition(new_x, new_y, anim);
+}
+
+void gui_screen_transition(uint8_t new_x, uint8_t new_y, lv_screen_load_anim_t anim){
+    if (new_x <= (SCREENS_WIDTH-1) && new_y <= (SCREENS_HEIGHT-1)){
+        if (gui_screens[new_x][new_y] != NULL){
+            current_screen = gui_screens[new_x][new_y]();
+            lv_obj_add_event_cb(current_screen, gui_swipe_event, LV_EVENT_GESTURE, NULL);
+            lv_screen_load_anim(current_screen, anim, 200, 0, true);
+            screen_x = new_x;
+            screen_y = new_y;
+        }
+    }
+}
+
+void gui_screen_jump(void){
+    gui_screen_transition(DEFAULT_SCREEN_X, DEFAULT_SCREEN_Y, LV_SCR_LOAD_ANIM_FADE_ON);
+}
+
 void gui_init(void) {
     // Tick interface for LVGL (using esp_timer to generate 2ms periodic event)
     const esp_timer_create_args_t lvgl_tick_timer_args = {
@@ -61,4 +117,9 @@ void gui_init(void) {
     lv_style_set_border_side(&watchface_base, LV_BORDER_SIDE_NONE);
     lv_style_set_radius(&watchface_base, LV_RADIUS_CIRCLE);
     lv_style_set_pad_all(&watchface_base, 0);
+
+    // Add screen init callbacks to array
+
+    gui_screens[DEFAULT_SCREEN_X][DEFAULT_SCREEN_Y] = watchface_analog_init;
+    gui_screens[DEFAULT_SCREEN_X+1][DEFAULT_SCREEN_Y] = watchface_digital_init;
 }

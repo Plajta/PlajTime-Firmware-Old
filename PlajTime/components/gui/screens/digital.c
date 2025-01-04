@@ -1,16 +1,13 @@
+#include "digital.h"
 #include "core/lv_obj.h"
 #include "esp_log.h"
 #include "gui.h"
 #include "widgets/label/lv_label.h"
 #include <sys/time.h>
 
-#include "digital.h"
-
-lv_obj_t * digital;
-
-void watchface_digital_init(void)
+lv_obj_t* watchface_digital_init(void)
 {
-    digital = lv_obj_create(NULL);
+    lv_obj_t* digital = lv_obj_create(NULL);
     lv_obj_set_size(digital, 466, 466);
     lv_obj_center(digital);
     lv_obj_remove_flag(digital, LV_OBJ_FLAG_SCROLLABLE);
@@ -18,7 +15,7 @@ void watchface_digital_init(void)
     lv_obj_add_style(digital, &watchface_base, 0);
     lv_obj_set_style_bg_color(digital, lv_color_hex(0x440000), LV_PART_MAIN);
 
-    lv_obj_t * digital_mask2 = lv_obj_create(digital);
+    lv_obj_t* digital_mask2 = lv_obj_create(digital);
     lv_obj_set_size(digital_mask2, 466, 466);
     lv_obj_center(digital_mask2);
     lv_obj_remove_flag(digital_mask2, LV_OBJ_FLAG_SCROLLABLE);
@@ -44,6 +41,8 @@ void watchface_digital_init(void)
 
     digital_timer = lv_timer_create(watchface_digital_tick, 100, NULL);
     lv_obj_add_event_cb(digital, watchface_digital_remove_timer, LV_EVENT_DELETE, NULL);
+
+    return digital;
 }
 
 void watchface_digital_tick(lv_timer_t * timer){

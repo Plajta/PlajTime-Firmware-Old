@@ -31,7 +31,7 @@ static lv_obj_t * analog_sec;
 
 static lv_timer_t * analog_timer;
 
-void watchface_analog_init(void);
+lv_obj_t* watchface_analog_init(void);
 void watchface_analog_update_time(lv_timer_t * timer);
 void watchface_analog_remove_timer(lv_event_t * event);
 #endif

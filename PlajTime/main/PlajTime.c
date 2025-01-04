@@ -13,17 +13,6 @@
 #include "lv_init.h"
 #include "gui.h"
 
-#define USE_ANALOG
-//#define USE_DIGITAL
-
-#ifdef USE_ANALOG
-#include "analog.h"
-#endif
-
-#ifdef USE_DIGITAL
-#include "digital.h"
-#endif
-
 // static const char *TAG = "PlajTime";
 
 void rounder_event_cb(lv_event_t * e)
@@ -51,12 +40,5 @@ void app_main() {
 
     gui_init();
 
-    #ifdef USE_ANALOG
-    watchface_analog_init();
-    lv_screen_load(analog);
-    #endif
-    #ifdef USE_DIGITAL
-    watchface_digital_init();
-    lv_screen_load(digital);
-    #endif
+    gui_screen_transition(DEFAULT_SCREEN_X+1, DEFAULT_SCREEN_Y, LV_SCR_LOAD_ANIM_NONE);
 }
