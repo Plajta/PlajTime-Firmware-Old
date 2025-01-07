@@ -210,6 +210,11 @@ uint8_t BQ2562x_getPartInformation()
     return BQ2562x_readReg(Part_Information);
 }
 
+uint8_t BQ2562x_readCurentLimit()
+{
+    return BQ2562x_readReg(Charge_Current_Limit_ICHG);
+}
+
 // TODO: Tady jsem skončil...
 
 void BQ2562x_setWD(BQ2562x_WatchdogTimer timer)
@@ -365,15 +370,15 @@ void BQ2562x_setTempIset(BQ2562x_TempPoint point, BQ2562x_TempIset iset)
     BQ2562x_writeReg(reg, (uint8_t)(iset));
 }
 
-void BQ2562x_setupADC(bool enable, BQ2562x_ADCRate rate, BQ2562x_ADCSampling sampling, BQ2562x_ADCAverage average, BQ2562x_ADCAverageInit averageInit)
+void BQ2562x_setupADC_defaults()
 {
-    uint8_t value = enable << ADC_Control_ADC_EN.start;
+    uint8_t value = true << ADC_Control_ADC_EN.start;
     if (value)
     {
-        value |= (uint8_t)(rate) << ADC_Control_ADC_RATE.start;
-        value |= (uint8_t)(sampling) << ADC_Control_ADC_SAMPLE.start;
-        value |= (uint8_t)(average) << ADC_Control_ADC_AVG.start;
-        value |= (uint8_t)(averageInit) << ADC_Control_ADC_AVG_INIT.start;
+        value |= (uint8_t)(BQ2562X_ADC_RATE_CONTINUOUS) << ADC_Control_ADC_RATE.start;
+        value |= (uint8_t)(BQ2562X_ADC_SAMPLING_9_BITS) << ADC_Control_ADC_SAMPLE.start;
+        value |= (uint8_t)(BQ2562X_ADC_AVERAGE_SINGLE) << ADC_Control_ADC_AVG.start;
+        value |= (uint8_t)(BQ2562X_ADC_AVERAGE_INIT_EXISTING) << ADC_Control_ADC_AVG_INIT.start;
     }
     BQ2562x_writeReg(ADC_Control, value);
 }

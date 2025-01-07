@@ -35,16 +35,6 @@ i2c_master_bus_handle_t board_init_i2c(void) {
     return i2c_bus_handle;
 }
 
-void update_charger_ADC(void) {
-    BQ2562x_setupADC(true, BQ2562X_ADC_RATE_ONESHOT, BQ2562X_ADC_SAMPLING_10_BITS);
-}
-
-void charger_interrupt_handler() {
-    if (BQ2562x_readReg(Charger_Flag_0) & 1<<6) {
-        bool adc_done = true
-    }
-}
-
 void init_ioe_pins_direton(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
@@ -57,5 +47,12 @@ void board_init(void) {
     BQ2562x_init(i2c_bus_handle);
     BQ2562x_setChargeCurrent(140);
     BQ2562x_enableTS(false);
-    ESP_LOGI("Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
+    BQ2562x_setupADC_defaults();
+    ESP_LOGI("TEST","Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
+    ESP_LOGI("TEST","Testing, getting BATT V : %d", BQ2562x_getVBAT());
+    ESP_LOGI("TEST","Testing, getting BATT I : %d", BQ2562x_getIBAT());
+    ESP_LOGI("TEST","Testing, getting BUS I : %d", BQ2562x_getIBUS());
+    ESP_LOGI("TEST","Testing, getting Status charging: %d", BQ2562x_getChargeStat());
+    ESP_LOGI("TEST","Testing, getting Curent limit: %d", BQ2562x_readCurentLimit());
+
 }

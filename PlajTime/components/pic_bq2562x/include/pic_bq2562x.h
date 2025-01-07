@@ -136,6 +136,7 @@ typedef enum {
 
 // Function declarations
 void BQ2562x_init(i2c_master_bus_handle_t bus_handle);
+void BQ2562x_setupADC_defaults();
 
 bool BQ2562x_getWD();
 uint16_t BQ2562x_getVBUS();
@@ -144,10 +145,11 @@ uint16_t BQ2562x_getVBAT();
 int16_t BQ2562x_getIBAT();
 bool BQ2562x_getADCDone();
 bool BQ2562x_getTSEnabled();
-float BQ2562x_getTSBias(); 
+float BQ2562x_getTSBias();
 BQ2562x_VBUSStat BQ2562x_getVBUSStat();
 BQ2562x_ChargeStat BQ2562x_getChargeStat();
 uint8_t BQ2562x_getPartInformation();
+uint8_t BQ2562x_readCurentLimit();
 
 void BQ2562x_setWD(BQ2562x_WatchdogTimer timer);
 void BQ2562x_enableCharging(bool enable);
@@ -163,13 +165,5 @@ void BQ2562x_setBATFETDelay(BQ2562x_BATFETDelay delay);
 void BQ2562x_setVINDPM(uint16_t voltage);
 void BQ2562x_setIINDPM(uint16_t current);
 void BQ2562x_setITERM(uint16_t current);
-
-void BQ2562x_setupADC(
-    bool enable, 
-    BQ2562x_ADCRate rate = BQ2562X_ADC_RATE_CONTINUOUS, 
-    BQ2562x_ADCSampling sampling = BQ2562X_ADC_SAMPLING_9_BITS, 
-    BQ2562x_ADCAverage average = BQ2562X_ADC_AVERAGE_SINGLE, 
-    BQ2562x_ADCAverageInit averageInit = BQ2562X_ADC_AVERAGE_INIT_EXISTING
-);
 
 #endif
