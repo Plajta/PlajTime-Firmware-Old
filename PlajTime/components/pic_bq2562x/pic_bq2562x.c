@@ -102,6 +102,7 @@ static void BQ2562x_writeReg(Register reg, uint16_t data) {
     bytes = (bytes & ~mask) | ((data << reg.start) & mask);
 
     i2c_master_transmit(dev_handle, (uint8_t[]){reg.address, bytes}, 2, -1);
+    ESP_LOGI("BALLS", "AHHHH BYTES: 0X%02X 0X%04X", reg.address, bytes);
 }
 
 static float BQ2562x_map(uint16_t raw, float step, uint16_t min, uint16_t max) {
@@ -280,6 +281,7 @@ void BQ2562x_setChargeCurrent(uint16_t current)
     {
         uint16_t value = round(BQ2562x_map(current, 1/40.0f, 0x0, 0xffff));
         BQ2562x_writeReg(Charge_Current_Limit_ICHG, value);
+        ESP_LOGI("BLABLA", "VALUE S 0x02 %i", value);
     }
 }
 

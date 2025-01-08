@@ -45,7 +45,7 @@ void board_init(void) {
     ioe_init(i2c_bus_handle);
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
-    BQ2562x_setChargeCurrent(140);
+    BQ2562x_setChargeCurrent(120);
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
     ESP_LOGI("TEST","Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
@@ -53,6 +53,8 @@ void board_init(void) {
     ESP_LOGI("TEST","Testing, getting BATT I : %d", BQ2562x_getIBAT());
     ESP_LOGI("TEST","Testing, getting BUS I : %d", BQ2562x_getIBUS());
     ESP_LOGI("TEST","Testing, getting Status charging: %d", BQ2562x_getChargeStat());
-    ESP_LOGI("TEST","Testing, getting Curent limit: %d", BQ2562x_readCurentLimit());
+    while(true){
+        ESP_LOGI("TEST","Testing, getting Curent limit: %d", BQ2562x_readCurentLimit());
+    }
 
 }
