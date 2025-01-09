@@ -87,6 +87,7 @@ static uint16_t BQ2562x_readReg(Register reg) {
     uint16_t data = 0;
     i2c_master_transmit_receive(dev_handle, (uint8_t[]){reg.address}, 1, (uint8_t *)(&data), reg.size, -1);
     int l_shift = (((reg.size * 8) - 1) - reg.end);
+    ESP_LOGI("BALLS", "Reading BYTES: 0X%02X 0X%04X", reg.address, data);
     data <<= l_shift;
     data >>= l_shift + reg.start;
     return data;
@@ -101,8 +102,8 @@ static void BQ2562x_writeReg(Register reg, uint16_t data) {
     uint16_t mask = ((1 << bits) - 1) << reg.start;
     bytes = (bytes & ~mask) | ((data << reg.start) & mask);
 
-    i2c_master_transmit(dev_handle, (uint8_t[]){reg.address, bytes}, 2, -1);
-    ESP_LOGI("BALLS", "AHHHH BYTES: 0X%02X 0X%04X", reg.address, bytes);
+    i2c_master_transmit(dev_handle, (uint8_t[]){reg.address, bytes}, reg.size+1, -1);
+    ESP_LOGI("BALLS", "Writing BYTES: 0X%02X 0X%04X", reg.address, bytes);
 }
 
 static float BQ2562x_map(uint16_t raw, float step, uint16_t min, uint16_t max) {
@@ -213,6 +214,7 @@ uint8_t BQ2562x_getPartInformation()
 
 uint8_t BQ2562x_readCurentLimit()
 {
+    BQ2562x_readReg(ADC_Control);
     return BQ2562x_readReg(Charge_Current_Limit_ICHG);
 }
 
@@ -377,8 +379,8 @@ void BQ2562x_setupADC_defaults()
     uint8_t value = true << ADC_Control_ADC_EN.start;
     if (value)
     {
-        value |= (uint8_t)(BQ2562X_ADC_RATE_CONTINUOUS) << ADC_Control_ADC_RATE.start;
-        value |= (uint8_t)(BQ2562X_ADC_SAMPLING_9_BITS) << ADC_Control_ADC_SAMPLE.start;
+        value |= (uint8_t)(BQ2562X_ADC_RATE_ONESHOT) << ADC_Control_ADC_RATE.start;
+        value |= (uint8_t)(BQ2562X_ADC_SAMPLING_12_BITS) << ADC_Control_ADC_SAMPLE.start;
         value |= (uint8_t)(BQ2562X_ADC_AVERAGE_SINGLE) << ADC_Control_ADC_AVG.start;
         value |= (uint8_t)(BQ2562X_ADC_AVERAGE_INIT_EXISTING) << ADC_Control_ADC_AVG_INIT.start;
     }

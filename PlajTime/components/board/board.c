@@ -53,8 +53,11 @@ void board_init(void) {
     ESP_LOGI("TEST","Testing, getting BATT I : %d", BQ2562x_getIBAT());
     ESP_LOGI("TEST","Testing, getting BUS I : %d", BQ2562x_getIBUS());
     ESP_LOGI("TEST","Testing, getting Status charging: %d", BQ2562x_getChargeStat());
-    while(true){
-        ESP_LOGI("TEST","Testing, getting Curent limit: %d", BQ2562x_readCurentLimit());
-    }
+    
+    BQ2562x_readCurentLimit();
+    BQ2562x_readCurentLimit();
+    BQ2562x_readCurentLimit();
+    BQ2562x_readCurentLimit();
+    
 
 }
