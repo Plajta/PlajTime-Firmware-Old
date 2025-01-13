@@ -60,5 +60,6 @@ void board_init(void) {
     BQ2562x_setChargeCurrent(120);
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
+    BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
     xTaskCreate(task_Check_Batt, "Task Check Batt", 2048, NULL, 1, NULL);
 }
