@@ -40,16 +40,6 @@ void init_ioe_pins_direton(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
 
-void task_Check_Batt(void * args){
-    while (true) {
-        ESP_LOGI("TEST","Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
-        ESP_LOGI("TEST","Testing, getting BATT V : %d", BQ2562x_getVBAT());
-        ESP_LOGI("TEST","Testing, getting BATT I : %d", BQ2562x_getIBAT());
-        ESP_LOGI("TEST","Testing, getting BUS I : %d", BQ2562x_getIBUS());
-        ESP_LOGI("TEST","Testing, getting Status charging: %d", BQ2562x_getChargeStat());
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
-    }
-}
 
 void board_init(void) {
     board_init_spi();
@@ -61,5 +51,9 @@ void board_init(void) {
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
     BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
-    xTaskCreate(task_Check_Batt, "Task Check Batt", 2048, NULL, 1, NULL);
+    ESP_LOGI("TEST","Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
+    ESP_LOGI("TEST","Testing, getting BATT V : %d", BQ2562x_getVBAT());
+    ESP_LOGI("TEST","Testing, getting BATT I : %d", BQ2562x_getIBAT());
+    ESP_LOGI("TEST","Testing, getting BUS I : %d", BQ2562x_getIBUS());
+    ESP_LOGI("TEST","Testing, getting Status charging: %d", BQ2562x_getChargeStat());
 }

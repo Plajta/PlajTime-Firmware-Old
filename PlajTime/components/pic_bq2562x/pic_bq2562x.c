@@ -376,7 +376,7 @@ void BQ2562x_setupADC_defaults()
     uint8_t value = true << ADC_Control_ADC_EN.start;
     if (value)
     {
-        value |= (uint8_t)(BQ2562X_ADC_RATE_ONESHOT) << ADC_Control_ADC_RATE.start;
+        value |= (uint8_t)(BQ2562X_ADC_RATE_CONTINUOUS) << ADC_Control_ADC_RATE.start;
         value |= (uint8_t)(BQ2562X_ADC_SAMPLING_12_BITS) << ADC_Control_ADC_SAMPLE.start;
         value |= (uint8_t)(BQ2562X_ADC_AVERAGE_SINGLE) << ADC_Control_ADC_AVG.start;
         value |= (uint8_t)(BQ2562X_ADC_AVERAGE_INIT_EXISTING) << ADC_Control_ADC_AVG_INIT.start;
