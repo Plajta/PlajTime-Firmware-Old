@@ -7,3 +7,5 @@ dependencies:
     path: "../touch_chsc6x"
   pic_bq2562x:
     path: "../pic_bq2562x"
+  ble_module:
+    path: "../ble_module"

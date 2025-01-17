@@ -8,6 +8,7 @@
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
+#include "ble_module.h"
 #include "esp_log.h"
 
 void board_init_spi(void) {
@@ -47,6 +48,8 @@ void board_init(void) {
     ioe_init(i2c_bus_handle);
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
+    // ble_init();
+
     BQ2562x_setChargeCurrent(120);
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();

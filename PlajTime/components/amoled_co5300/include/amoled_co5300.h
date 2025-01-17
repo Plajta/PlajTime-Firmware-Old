@@ -25,7 +25,7 @@ extern spi_device_handle_t spi_lcd_handle;
         send(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0); \
         DELAY_MS(120); \
         send(CMD_WRITE, ADR_DISPLAY_ON, NULL, 0); \
-        send(CMD_WRITE, ADR_SET_BRIGHTNESS, (uint8_t[]){0x66}, 1); \
+        send(CMD_WRITE, ADR_SET_BRIGHTNESS, (uint8_t[]){0xFF}, 1); \
     } while (0)
 // TODO: rewrite ADR_SET_COLUMN_START setting of display size and offset
 
