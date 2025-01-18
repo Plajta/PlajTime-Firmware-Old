@@ -1,14 +1,14 @@
 #include <soc/gpio_num.h>
-#include <time.h>
 #include "board.h"
+#include "button.h"
+#include "driver/gpio.h"
 #include "driver/i2c_types.h"
 #include "driver/spi_common.h"
 #include "driver/i2c_master.h"
-#include "freertos/idf_additions.h"
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
-#include "ble_module.h"
+// #include "ble_module.h"
 #include "esp_log.h"
 
 void board_init_spi(void) {
@@ -41,13 +41,18 @@ void init_ioe_pins_direton(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
 
+void board_sleep(){
+    ESP_LOGI("TEST","GOING TO SLEEEP YOU MATHERFUKEEER");
+}
 
 void board_init(void) {
+    gpio_install_isr_service(0); // needed to install gpio interupts
     board_init_spi();
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     ioe_init(i2c_bus_handle);
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
+    button_init();
     // ble_init();
 
     BQ2562x_setChargeCurrent(120);
