@@ -17,12 +17,17 @@ bool button_is_cliked(){
 
 
 static void btn_task(void* arg){
-    ESP_LOGI("BUTTON", "CLICK");
+    button_callback_t cb = (button_callback_t)arg;
+    if (cb) {
+        cb(BUTTON_STATE_CLICKED);
+    }
     while (button_is_cliked()) {
         uint32_t current_time = esp_log_timestamp();
         if (current_time - last_isr_time > BUTTON_HOLD_MS) {
             last_hold_time = current_time;
-            ESP_LOGI("BUTTON", "HOLD");
+            if (cb) {
+                cb(BUTTON_STATE_HOLD);
+            }
             break;
         }
     }
@@ -33,12 +38,12 @@ static void IRAM_ATTR btn_isr_handler(void* arg){
     uint32_t current_time = esp_log_timestamp();
     if (current_time - last_isr_time > BUTTON_COOLDOWN_MS) {
         last_isr_time = current_time;
-        xTaskCreate(btn_task, "btn_task", BUTTON_TASK_STACK_SIZE, NULL, 10, NULL);
+        xTaskCreate(btn_task, "btn_task", BUTTON_TASK_STACK_SIZE, arg, 10, NULL);
     }
 
 }
 
-void button_init(){
+void button_init(button_callback_t callback){
     gpio_config_t io_conf = {
         .intr_type = GPIO_INTR_NEGEDGE,
         .pin_bit_mask = 1ULL<<BTN_GPIO,
@@ -47,5 +52,5 @@ void button_init(){
     };
     gpio_config(&io_conf);
     gpio_set_intr_type(BTN_GPIO, GPIO_INTR_NEGEDGE);
-    gpio_isr_handler_add(BTN_GPIO, btn_isr_handler, 0);
+    gpio_isr_handler_add(BTN_GPIO, btn_isr_handler, callback);
 }

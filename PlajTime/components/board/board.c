@@ -45,14 +45,22 @@ void board_sleep(){
     ESP_LOGI("TEST","GOING TO SLEEEP YOU MATHERFUKEEER");
 }
 
+void btn_callback(int event){
+    if (event == BUTTON_STATE_CLICKED) {
+        ESP_LOGI("TEST", "Button Clicked");
+    } else if (event == BUTTON_STATE_HOLD) {
+        ESP_LOGI("TEST", "Button Holded");
+    }
+}
+
 void board_init(void) {
-    gpio_install_isr_service(0); // needed to install gpio interupts
+    gpio_install_isr_service(0); // Needed to install gpio interrupts
     board_init_spi();
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     ioe_init(i2c_bus_handle);
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
-    button_init();
+    button_init(btn_callback);
     // ble_init();
 
     BQ2562x_setChargeCurrent(120);
