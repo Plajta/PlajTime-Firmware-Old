@@ -17,12 +17,13 @@ bool button_is_cliked(){
 
 
 static void btn_task(void* arg){
-    ESP_LOGI("BUTTON", "AHHHH DONT EDGE MEEEEE AHHHH");
+    ESP_LOGI("BUTTON", "CLICK");
     while (button_is_cliked()) {
         uint32_t current_time = esp_log_timestamp();
         if (current_time - last_isr_time > BUTTON_HOLD_MS) {
             last_hold_time = current_time;
-            ESP_LOGI("BUTTON", "AHHHH");
+            ESP_LOGI("BUTTON", "HOLD");
+            break;
         }
     }
     vTaskDelete(NULL);
