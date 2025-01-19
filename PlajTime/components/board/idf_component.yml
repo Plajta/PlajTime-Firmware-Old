@@ -9,3 +9,5 @@ dependencies:
     path: "../pic_bq2562x"
   ble_module:
     path: "../ble_module"
+  amoled_co5300:
+    path: "../amoled_co5300"

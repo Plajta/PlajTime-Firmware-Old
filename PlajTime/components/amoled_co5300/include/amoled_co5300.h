@@ -33,4 +33,6 @@ void init_CO5300(void);
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map);
 void display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint16_t Yend);
 void display_send_pixels(uint8_t* data, size_t data_len);
+void display_sleep(void);
+void display_wakeup(void);
 #endif

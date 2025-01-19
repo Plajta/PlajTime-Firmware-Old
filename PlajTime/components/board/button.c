@@ -6,6 +6,7 @@
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "esp_sleep.h"
 
 static uint32_t last_isr_time = 0;
 static uint32_t last_hold_time = 0;
@@ -28,6 +29,7 @@ static void btn_task(void* arg){
             if (cb) {
                 cb(BUTTON_STATE_HOLD);
             }
+            last_isr_time = current_time;
             break;
         }
     }

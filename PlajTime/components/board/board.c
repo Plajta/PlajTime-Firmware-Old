@@ -1,13 +1,16 @@
 #include <soc/gpio_num.h>
+#include <stdbool.h>
 #include "board.h"
 #include "button.h"
 #include "driver/gpio.h"
 #include "driver/i2c_types.h"
 #include "driver/spi_common.h"
 #include "driver/i2c_master.h"
+#include "esp_sleep.h"
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
+#include "amoled_co5300.h"
 // #include "ble_module.h"
 #include "esp_log.h"
 
@@ -41,15 +44,29 @@ void init_ioe_pins_direton(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
 
-void board_sleep(){
-    ESP_LOGI("TEST","GOING TO SLEEEP YOU MATHERFUKEEER");
+void board_toggle_sleep(){
+    static bool sleep = true;
+    if (sleep){
+        ESP_LOGI("TEST","GOING TO SLEEEP!");
+        // esp_sleep_enable_gpio_wakeup();
+        // esp_light_sleep_start();
+        display_sleep();
+    }
+    else {
+        ESP_LOGI("TEST","HELLO WORLD");
+        display_wakeup();
+    }
+    sleep = !sleep;
 }
 
 void btn_callback(int event){
-    if (event == BUTTON_STATE_CLICKED) {
-        ESP_LOGI("TEST", "Button Clicked");
-    } else if (event == BUTTON_STATE_HOLD) {
-        ESP_LOGI("TEST", "Button Holded");
+    switch (event) {
+        case BUTTON_STATE_CLICKED:
+            board_toggle_sleep();
+        break;
+        case BUTTON_STATE_HOLD:
+            ESP_LOGI("TEST", "Button Holded");
+        break;
     }
 }
 
@@ -58,6 +75,7 @@ void board_init(void) {
     board_init_spi();
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     ioe_init(i2c_bus_handle);
+    init_CO5300();
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
     button_init(btn_callback);
