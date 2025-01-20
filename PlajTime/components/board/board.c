@@ -6,7 +6,6 @@
 #include "driver/i2c_types.h"
 #include "driver/spi_common.h"
 #include "driver/i2c_master.h"
-#include "esp_sleep.h"
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
