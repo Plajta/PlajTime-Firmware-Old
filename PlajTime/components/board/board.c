@@ -1,4 +1,5 @@
 #include <soc/gpio_num.h>
+#include <sys/_intsup.h>
 #include "board.h"
 #include "button.h"
 #include "driver/gpio.h"
@@ -6,11 +7,14 @@
 #include "driver/spi_common.h"
 #include "driver/i2c_master.h"
 #include "ioe_tca6408a.h"
+#include "sleep.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
 #include "amoled_co5300.h"
 // #include "ble_module.h"
 #include "esp_log.h"
+
+static const char* TAG = "Board";
 
 void board_init_spi(void) {
     spi_bus_config_t spi_bus_conf = {
@@ -23,7 +27,6 @@ void board_init_spi(void) {
     };
     ESP_ERROR_CHECK(spi_bus_initialize(DISPLAY_SPI_HOST, &spi_bus_conf, SPI_DMA_CH_AUTO));
 }
-
 i2c_master_bus_handle_t board_init_i2c(void) {
     i2c_master_bus_config_t i2c_bus_config = {
         .clk_source = I2C_CLK_SRC_DEFAULT,
@@ -42,25 +45,10 @@ void init_ioe_pins_direton(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
 
-void board_toggle_sleep(){
-    static bool sleep = true;
-    if (sleep){
-        ESP_LOGI("TEST","GOING TO SLEEEP!");
-        esp_deep_sleep_enable_gpio_wakeup(1ULL<<BTN_GPIO, ESP_GPIO_WAKEUP_GPIO_HIGH);
-        esp_deep_sleep_start();
-        display_sleep();
-    }
-    else {
-        ESP_LOGI("TEST","HELLO WORLD");
-        display_wakeup();
-    }
-    sleep = !sleep;
-}
-
 void btn_callback(int event){
     switch (event) {
         case BUTTON_STATE_CLICKED:
-            board_toggle_sleep();
+            sleep_all();
         break;
         case BUTTON_STATE_HOLD:
             ESP_LOGI("TEST", "Button Holded");
@@ -83,9 +71,9 @@ void board_init(void) {
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
     BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
-    ESP_LOGI("TEST","Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
-    ESP_LOGI("TEST","Testing, getting BATT V : %d", BQ2562x_getVBAT());
-    ESP_LOGI("TEST","Testing, getting BATT I : %d", BQ2562x_getIBAT());
-    ESP_LOGI("TEST","Testing, getting BUS I : %d", BQ2562x_getIBUS());
-    ESP_LOGI("TEST","Testing, getting Status charging: %d", BQ2562x_getChargeStat());
+    ESP_LOGI(TAG, "Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
+    ESP_LOGI(TAG, "Testing, getting BATT V : %d", BQ2562x_getVBAT());
+    ESP_LOGI(TAG, "Testing, getting BATT I : %d", BQ2562x_getIBAT());
+    ESP_LOGI(TAG, "Testing, getting BUS I : %d", BQ2562x_getIBUS());
+    ESP_LOGI(TAG, "Testing, getting Status charging: %d", BQ2562x_getChargeStat());
 }
