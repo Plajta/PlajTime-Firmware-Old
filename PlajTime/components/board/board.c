@@ -1,5 +1,4 @@
 #include <soc/gpio_num.h>
-#include <stdbool.h>
 #include "board.h"
 #include "button.h"
 #include "driver/gpio.h"
@@ -47,8 +46,8 @@ void board_toggle_sleep(){
     static bool sleep = true;
     if (sleep){
         ESP_LOGI("TEST","GOING TO SLEEEP!");
-        // esp_sleep_enable_gpio_wakeup();
-        // esp_light_sleep_start();
+        esp_deep_sleep_enable_gpio_wakeup(1ULL<<BTN_GPIO, ESP_GPIO_WAKEUP_GPIO_HIGH);
+        esp_deep_sleep_start();
         display_sleep();
     }
     else {
