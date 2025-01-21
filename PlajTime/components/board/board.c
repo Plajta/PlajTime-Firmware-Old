@@ -27,6 +27,7 @@ void board_init_spi(void) {
     };
     ESP_ERROR_CHECK(spi_bus_initialize(DISPLAY_SPI_HOST, &spi_bus_conf, SPI_DMA_CH_AUTO));
 }
+
 i2c_master_bus_handle_t board_init_i2c(void) {
     i2c_master_bus_config_t i2c_bus_config = {
         .clk_source = I2C_CLK_SRC_DEFAULT,
@@ -56,24 +57,36 @@ void btn_callback(int event){
     }
 }
 
-void board_init(void) {
-    gpio_install_isr_service(0); // Needed to install gpio interrupts
-    board_init_spi();
-    i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
-    ioe_init(i2c_bus_handle);
-    init_CO5300();
-    touch_init(i2c_bus_handle);
-    BQ2562x_init(i2c_bus_handle);
-    button_init(btn_callback);
-    // ble_init();
-
+void pic_set_board_defaults(){
     BQ2562x_setChargeCurrent(120);
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
     BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
+}
+
+void board_init(void) {
+    gpio_install_isr_service(0); // Needed to install gpio interrupts
+    i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
+
+    board_init_spi();
+    touch_init(i2c_bus_handle);
+    BQ2562x_init(i2c_bus_handle);
+    pic_set_board_defaults();
+    button_init(btn_callback);
+    ioe_init(i2c_bus_handle);
+
+    if (!get_after_sleep_state()){
+        init_CO5300();
+    }
+    else {
+        wake_up_all();
+    }
+
+    /// gooofy ahhh code zníčít co nejdříve
     ESP_LOGI(TAG, "Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
     ESP_LOGI(TAG, "Testing, getting BATT V : %d", BQ2562x_getVBAT());
     ESP_LOGI(TAG, "Testing, getting BATT I : %d", BQ2562x_getIBAT());
     ESP_LOGI(TAG, "Testing, getting BUS I : %d", BQ2562x_getIBUS());
     ESP_LOGI(TAG, "Testing, getting Status charging: %d", BQ2562x_getChargeStat());
+    ESP_LOGI(TAG, "wake up state: %i", get_after_sleep_state());
 }
