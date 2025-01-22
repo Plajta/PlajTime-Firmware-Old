@@ -1,4 +1,6 @@
+#include <math.h>
 #include <soc/gpio_num.h>
+#include <stdbool.h>
 #include <sys/_intsup.h>
 #include "board.h"
 #include "button.h"
@@ -47,12 +49,20 @@ void init_ioe_pins_direton(){
 }
 
 void btn_callback(int event){
+    static bool sleep = true;
     switch (event) {
         case BUTTON_STATE_CLICKED:
-            sleep_all();
+            if (sleep){
+                sleep_all();
+                sleep = false;
+            }
+            else {
+                wake_up_all();
+                sleep = true;
+            }
         break;
         case BUTTON_STATE_HOLD:
-            ESP_LOGI("TEST", "Button Holded");
+            BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
         break;
     }
 }
@@ -61,7 +71,6 @@ void pic_set_board_defaults(){
     BQ2562x_setChargeCurrent(120);
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
-    BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
 }
 
 void board_init(void) {
@@ -74,14 +83,7 @@ void board_init(void) {
     pic_set_board_defaults();
     button_init(btn_callback);
     ioe_init(i2c_bus_handle);
-
-    if (!get_after_sleep_state()){
-        init_CO5300();
-    }
-    else {
-        wake_up_all();
-    }
-
+    init_CO5300();
     /// gooofy ahhh code zníčít co nejdříve
     ESP_LOGI(TAG, "Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
     ESP_LOGI(TAG, "Testing, getting BATT V : %d", BQ2562x_getVBAT());
