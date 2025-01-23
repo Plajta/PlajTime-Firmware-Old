@@ -68,7 +68,9 @@ void btn_callback(int event){
 }
 
 void pic_set_board_defaults(){
-    BQ2562x_setChargeCurrent(120);
+    BQ2562x_setChargeCurrent(160);
+    BQ2562x_setIbatPk(BQ2562x_IBATPk_Limit1_5A);
+    BQ2562x_setTopOff(BQ2562x_Timer17Min);
     BQ2562x_enableTS(false);
     BQ2562x_setupADC_defaults();
 }

@@ -212,7 +212,6 @@ uint8_t BQ2562x_getPartInformation()
 
 uint8_t BQ2562x_readCurentLimit()
 {
-    BQ2562x_readReg(ADC_Control);
     return BQ2562x_readReg(Charge_Current_Limit_ICHG);
 }
 

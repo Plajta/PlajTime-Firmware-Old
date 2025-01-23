@@ -165,5 +165,8 @@ void BQ2562x_setBATFETDelay(BQ2562x_BATFETDelay delay);
 void BQ2562x_setVINDPM(uint16_t voltage);
 void BQ2562x_setIINDPM(uint16_t current);
 void BQ2562x_setITERM(uint16_t current);
+void BQ2562x_setTopOff(BQ2562x_TopOffTimer timer);
+void BQ2562x_setIbatPk(BQ2562x_IBATPkLimit limit);
+void BQ2562x_setTempIset(BQ2562x_TempPoint point, BQ2562x_TempIset iset);
 
 #endif
