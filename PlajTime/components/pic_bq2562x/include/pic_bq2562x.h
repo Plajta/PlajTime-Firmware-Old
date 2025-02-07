@@ -136,7 +136,7 @@ typedef enum {
 
 // Function declarations
 void BQ2562x_init(i2c_master_bus_handle_t bus_handle);
-void BQ2562x_setupADC_defaults();
+void BQ2562x_setupADC_oneshot();
 
 bool BQ2562x_getWD();
 uint16_t BQ2562x_getVBUS();

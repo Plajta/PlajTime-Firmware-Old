@@ -15,6 +15,7 @@
 #include "amoled_co5300.h"
 // #include "ble_module.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 
 static const char* TAG = "Board";
 
@@ -62,23 +63,48 @@ void btn_callback(int event){
             }
         break;
         case BUTTON_STATE_HOLD:
-            BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHIP_MODE);
+            BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
         break;
     }
 }
 
 void pic_set_board_defaults(){
-    BQ2562x_setChargeCurrent(160);
+    BQ2562x_setChargeCurrent(180);
     BQ2562x_setIbatPk(BQ2562x_IBATPk_Limit1_5A);
     BQ2562x_setTopOff(BQ2562x_Timer17Min);
     BQ2562x_enableTS(false);
-    BQ2562x_setupADC_defaults();
+    BQ2562x_setupADC_oneshot();
+}
+
+void battery_meassure_init(){
+    /// gooofy ahhh code zníčít co nejdříve
+    // PESP_LOGI(TAG, "Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
+    uint16_t vbus = BQ2562x_getVBUS();
+    int16_t ibus = BQ2562x_getIBUS();
+    uint16_t vbat = BQ2562x_getVBAT();
+    int16_t ibat = BQ2562x_getIBAT();
+    BQ2562x_VBUSStat bus_stat = BQ2562x_getVBUSStat();
+    BQ2562x_ChargeStat charge_stat = BQ2562x_getChargeStat();
+
+    ESP_LOGI(TAG, "Testing, getting BATT V : %d", vbat);
+    ESP_LOGI(TAG, "Testing, getting BATT I : %d", ibat);
+    ESP_LOGI(TAG, "Testing, getting BUS V : %d", vbus);
+    ESP_LOGI(TAG, "Testing, getting BUS I : %d", ibus);
+    ESP_LOGI(TAG, "Testing, getting VBUS status: %d", bus_stat);
+    ESP_LOGI(TAG, "Testing, getting Status charging: %d", charge_stat);
+    ESP_LOGI(TAG, "wake up state: %i", get_after_sleep_state());
+
+    if ((charge_stat == BQ2562X_CHARGE_STAT_TERMINATED) && (vbus < 4000) && (vbat < 3200)) {
+        ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");
+        BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
+    }
+
+    BQ2562x_setupADC_oneshot();
 }
 
 void board_init(void) {
     gpio_install_isr_service(0); // Needed to install gpio interrupts
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
-
     board_init_spi();
     touch_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
@@ -86,11 +112,14 @@ void board_init(void) {
     button_init(btn_callback);
     ioe_init(i2c_bus_handle);
     init_CO5300();
-    /// gooofy ahhh code zníčít co nejdříve
-    ESP_LOGI(TAG, "Testing, getting PartInfo from BQ256x: %d", BQ2562x_getPartInformation());
-    ESP_LOGI(TAG, "Testing, getting BATT V : %d", BQ2562x_getVBAT());
-    ESP_LOGI(TAG, "Testing, getting BATT I : %d", BQ2562x_getIBAT());
-    ESP_LOGI(TAG, "Testing, getting BUS I : %d", BQ2562x_getIBUS());
-    ESP_LOGI(TAG, "Testing, getting Status charging: %d", BQ2562x_getChargeStat());
-    ESP_LOGI(TAG, "wake up state: %i", get_after_sleep_state());
+
+    // Tick interface for LVGL (using esp_timer to generate 2ms periodic event)
+    const esp_timer_create_args_t battery_adc_timer_args = {
+        .callback = &battery_meassure_init,
+        .name = "lvgl_tick"
+    };
+    esp_timer_handle_t battery_adc_timer = NULL;
+    ESP_ERROR_CHECK(esp_timer_create(&battery_adc_timer_args, &battery_adc_timer));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(battery_adc_timer, 5*1000*1000));
+
 }
