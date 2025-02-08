@@ -5,6 +5,7 @@
 #define BUTTON_TASK_STACK_SIZE 2048
 #define BUTTON_COOLDOWN_MS 300
 #define BUTTON_HOLD_MS 500
+#define US_TO_MS(ms) ((ms) / 1000)
 
 enum {
     BUTTON_STATE_CLICKED,

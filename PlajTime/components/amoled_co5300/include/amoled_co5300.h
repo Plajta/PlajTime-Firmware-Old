@@ -8,6 +8,7 @@
 
 extern spi_device_handle_t spi_lcd_handle;
 
+#define AMOLED_SPI_CS 10
 #define DELAY_MS(ms) vTaskDelay(pdMS_TO_TICKS(ms))
 
 #define INIT_CMDS(send) \

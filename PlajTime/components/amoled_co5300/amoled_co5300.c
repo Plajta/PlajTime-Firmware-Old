@@ -20,7 +20,7 @@ spi_device_handle_t spi_lcd_handle;
 
 void add_spi_CO5300_dev(spi_device_handle_t *spi_lcd_handle) {
     spi_device_interface_config_t lcd_interface_conf = {
-        .spics_io_num = DISPLAY_SPI_CS,          // Chip Select pin
+        .spics_io_num = AMOLED_SPI_CS,          // Chip Select pin
         .clock_speed_hz = SPI_MASTER_FREQ_80M, // 80 MHz clock
         .mode = 0,                          // SPI mode 0
         .queue_size = 1,                    // Transaction queue size

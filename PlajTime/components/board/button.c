@@ -1,12 +1,11 @@
 #include "button.h"
 #include "driver/gpio.h"
-#include "esp_log.h"
+#include "esp_timer.h"
 #include "hal/gpio_types.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
-#include "esp_sleep.h"
 
 static uint32_t last_isr_time = 0;
 static uint32_t last_hold_time = 0;
@@ -21,7 +20,7 @@ static void btn_task(void* arg){
     bool hold = false;
     button_callback_t cb = (button_callback_t)arg;
     while (button_is_cliked()) {
-        uint32_t current_time = esp_log_timestamp();
+        uint32_t current_time = US_TO_MS(esp_timer_get_time()) ;
         if (current_time - last_isr_time > BUTTON_HOLD_MS) {
             last_hold_time = current_time;
             if (cb) {
@@ -40,7 +39,7 @@ static void btn_task(void* arg){
 }
 
 static void IRAM_ATTR btn_isr_handler(void* arg){
-    uint32_t current_time = esp_log_timestamp();
+    uint32_t current_time = US_TO_MS(esp_timer_get_time());
     if (current_time - last_isr_time > BUTTON_COOLDOWN_MS) {
         last_isr_time = current_time;
         xTaskCreate(btn_task, "btn_task", BUTTON_TASK_STACK_SIZE, arg, 10, NULL);
