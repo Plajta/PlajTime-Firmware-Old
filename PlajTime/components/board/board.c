@@ -14,7 +14,7 @@
 #include "pic_bq2562x.h"
 #include "amoled_co5300.h"
 #include "peripherals.c"
-// #include "ble_module.h"
+#include "ble_module.h"
 #include "esp_log.h"
 
 static const char* TAG = "Board";
@@ -113,5 +113,6 @@ void board_init(void) {
             break;
         default:
             board_full_init_components(i2c_bus_handle);
+            ble_init();
     }
 }

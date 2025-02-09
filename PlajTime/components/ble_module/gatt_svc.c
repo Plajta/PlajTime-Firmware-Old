@@ -5,6 +5,7 @@
  */
 /* Includes */
 #include "gatt_svc.h"
+#include <sys/time.h>
 
 static const char* TAG = "BLE-GATT";
 
@@ -13,7 +14,8 @@ static int heart_rate_chr_access(uint16_t conn_handle, uint16_t attr_handle,
                                  struct ble_gatt_access_ctxt *ctxt, void *arg);
 static int led_chr_access(uint16_t conn_handle, uint16_t attr_handle,
                           struct ble_gatt_access_ctxt *ctxt, void *arg);
-
+static int date_chr_access(uint16_t conn_handle, uint16_t attr_handle,
+                          struct ble_gatt_access_ctxt *ctxt, void *arg);
 /* Private variables */
 /* Heart rate service */
 static const ble_uuid16_t heart_rate_svc_uuid = BLE_UUID16_INIT(0x180D);
@@ -29,9 +31,13 @@ static bool heart_rate_ind_status = false;
 /* Automation IO service */
 static const ble_uuid16_t auto_io_svc_uuid = BLE_UUID16_INIT(0x1815);
 static uint16_t led_chr_val_handle;
+static uint16_t date_chr_val_handle;
 static const ble_uuid128_t led_chr_uuid =
     BLE_UUID128_INIT(0x23, 0xd1, 0xbc, 0xea, 0x5f, 0x78, 0x23, 0x15, 0xde, 0xef,
                      0x12, 0x12, 0x25, 0x15, 0x00, 0x00);
+static const ble_uuid128_t date_chr_uuid =
+    BLE_UUID128_INIT(0x23, 0xd1, 0xbc, 0xea, 0x5f, 0x78, 0x23, 0x17, 0xde, 0xef,
+                         0x12, 0x14, 0x25, 0x17, 0x00, 0x00);
 
 /* GATT services table */
 static const struct ble_gatt_svc_def gatt_svr_svcs[] = {
@@ -40,26 +46,30 @@ static const struct ble_gatt_svc_def gatt_svr_svcs[] = {
      .uuid = &heart_rate_svc_uuid.u,
      .characteristics =
          (struct ble_gatt_chr_def[]){
-             {/* Heart rate characteristic */
-              .uuid = &heart_rate_chr_uuid.u,
-              .access_cb = heart_rate_chr_access,
-              .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_INDICATE,
-              .val_handle = &heart_rate_chr_val_handle},
-             {
-                 0, /* No more characteristics in this service. */
-             }}},
+            {/* Heart rate characteristic */
+                .uuid = &heart_rate_chr_uuid.u,
+                .access_cb = heart_rate_chr_access,
+                .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_INDICATE,
+                .val_handle = &heart_rate_chr_val_handle},
+            {
+                0, /* No more characteristics in this service. */
+            }}},
 
     /* Automation IO service */
-    {
-        .type = BLE_GATT_SVC_TYPE_PRIMARY,
-        .uuid = &auto_io_svc_uuid.u,
-        .characteristics =
-            (struct ble_gatt_chr_def[]){/* LED characteristic */
-                                        {.uuid = &led_chr_uuid.u,
-                                         .access_cb = led_chr_access,
-                                         .flags = BLE_GATT_CHR_F_WRITE,
-                                         .val_handle = &led_chr_val_handle},
-                                        {0}},
+    {.type = BLE_GATT_SVC_TYPE_PRIMARY,
+     .uuid = &auto_io_svc_uuid.u,
+     .characteristics =
+        (struct ble_gatt_chr_def[]){/* LED characteristic */
+            {.uuid = &led_chr_uuid.u,
+                .access_cb = led_chr_access,
+                .flags = BLE_GATT_CHR_F_WRITE,
+                .val_handle = &led_chr_val_handle},
+            /* Date characteristic */
+            {.uuid = &date_chr_uuid.u,
+                .access_cb = date_chr_access,
+                .flags = BLE_GATT_CHR_F_WRITE,
+                .val_handle = &date_chr_val_handle},
+            {0}},
     },
 
     {
@@ -160,6 +170,79 @@ error:
              ctxt->op);
     return BLE_ATT_ERR_UNLIKELY;
 }
+
+static int date_chr_access(uint16_t conn_handle, uint16_t attr_handle,
+                          struct ble_gatt_access_ctxt *ctxt, void *arg) {
+    /* Local variables */
+    int rc = 0;
+
+    /* Handle access events */
+    switch (ctxt->op) {
+
+    /* Write characteristic event */
+    case BLE_GATT_ACCESS_OP_WRITE_CHR:
+        /* Verify connection handle */
+        if (conn_handle != BLE_HS_CONN_HANDLE_NONE) {
+            ESP_LOGI(TAG, "characteristic write; conn_handle=%d attr_handle=%d",
+                     conn_handle, attr_handle);
+        } else {
+            ESP_LOGI(TAG,
+                     "characteristic write by nimble stack; attr_handle=%d",
+                     attr_handle);
+        }
+
+        /* Verify attribute handle */
+        if (attr_handle == date_chr_val_handle) {
+            /* Verify access buffer length (e.g., expect 6 bytes for year, month, day, hour, minute, second) */
+            if (ctxt->om->om_len == 6) {
+                uint8_t *data = ctxt->om->om_data;
+
+                /* Extract date and time data (assuming format: [year, month, day, hour, minute, second]) */
+                uint16_t year = (data[0] << 8) | data[1];
+                uint8_t month = data[2];
+                uint8_t day = data[3];
+                uint8_t hour = data[4];
+                uint8_t minute = data[5];
+
+                struct tm timeinfo;
+                    timeinfo.tm_year = year - 1900;
+                    timeinfo.tm_mon = month - 1;        // Month (0 is January)
+                    timeinfo.tm_mday = day;           // Day of the month
+                    timeinfo.tm_hour = hour;          // Hour
+                    timeinfo.tm_min = minute;            // Minute
+                    timeinfo.tm_sec = 0;            // Second
+
+                    // Set time to RTC
+                    struct timeval tv = {
+                        .tv_sec = mktime(&timeinfo),
+                        .tv_usec = 0
+                    };
+                settimeofday(&tv, NULL); // Set the system time
+
+                /* Log received date-time information */
+                ESP_LOGI(TAG, "Date set: %d-%02d-%02d %02d:%02d", year, month, day, hour, minute);
+                /* You could now use this data to set a system date or update a variable */
+
+                // If you want to store it or do something with the date, here is where it goes.
+            } else {
+                goto error;
+            }
+            return rc;
+        }
+        goto error;
+
+    /* Unknown event */
+    default:
+        goto error;
+    }
+
+error:
+    ESP_LOGE(TAG,
+             "unexpected access operation to date characteristic, opcode: %d",
+             ctxt->op);
+    return BLE_ATT_ERR_UNLIKELY;
+}
+
 
 /* Public functions */
 void send_heart_rate_indication(void) {
