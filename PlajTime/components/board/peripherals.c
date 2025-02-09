@@ -31,7 +31,7 @@ i2c_master_bus_handle_t board_init_i2c(void) {
 void pic_create_periodic_timer(esp_timer_cb_t battery_meassure_init){
     const esp_timer_create_args_t battery_adc_timer_args = {
         .callback = battery_meassure_init,
-        .name = "lvgl_tick"
+        .name = "battery_meassure"
     };
     esp_timer_handle_t battery_adc_timer = NULL;
     ESP_ERROR_CHECK(esp_timer_create(&battery_adc_timer_args, &battery_adc_timer));
