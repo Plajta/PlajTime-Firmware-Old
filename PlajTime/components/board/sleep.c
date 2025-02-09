@@ -1,29 +1,26 @@
 #include "sleep.h"
 #include "amoled_co5300.h"
+#include "board.h"
 #include "button.h"
-#include "driver/gpio.h"
 #include "esp_sleep.h"
-#include "hal/gpio_types.h"
-
-RTC_DATA_ATTR int after_sleep = 0;
-
-void RTC_IRAM_ATTR wake_stub_entry(void) {
-    esp_default_wake_deep_sleep();
-    after_sleep=1;
-}
-
-int get_after_sleep_state(){
-    return after_sleep;
-}
 
 void sleep_all_components(){
     display_sleep();
 }
+void wake_up_all_components(){
+    display_wakeup();
+}
 
 void sleep_all(){
     sleep_all_components();
+    esp_deep_sleep_start();
 }
 
 void wake_up_all(){
-    display_wakeup();
+    wake_up_all_components();
+}
+
+void sleep_init(void){
+    ESP_ERROR_CHECK(esp_deep_sleep_enable_gpio_wakeup(BIT(BTN_GPIO), ESP_GPIO_WAKEUP_GPIO_HIGH));
+    ESP_ERROR_CHECK(esp_sleep_enable_timer_wakeup(MS_TO_US(DEEPSLEEP_PERIOD_MS)));
 }

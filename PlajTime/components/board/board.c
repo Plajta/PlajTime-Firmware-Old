@@ -5,6 +5,9 @@
 #include "button.h"
 #include "driver/gpio.h"
 #include "driver/i2c_types.h"
+#include "esp_sleep.h"
+#include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
 #include "ioe_tca6408a.h"
 #include "sleep.h"
 #include "touch_chsc6x.h"
@@ -47,7 +50,7 @@ void pic_set_board_defaults(){
     BQ2562x_setupADC_oneshot();
 }
 
-void battery_meassure_init(){
+void meassure_battery(){
     uint16_t vbus = BQ2562x_getVBUS();
     int16_t ibus = BQ2562x_getIBUS();
     uint16_t vbat = BQ2562x_getVBAT();
@@ -61,7 +64,6 @@ void battery_meassure_init(){
     ESP_LOGI(TAG, "Testing, getting BUS I : %d", ibus);
     ESP_LOGI(TAG, "Testing, getting VBUS status: %d", bus_stat);
     ESP_LOGI(TAG, "Testing, getting Status charging: %d", charge_stat);
-    ESP_LOGI(TAG, "wake up state: %i", get_after_sleep_state());
 
     if ((charge_stat == BQ2562X_CHARGE_STAT_TERMINATED) && (vbus < 4000) && (vbat < 3200)) {
         ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");
@@ -71,15 +73,45 @@ void battery_meassure_init(){
     BQ2562x_setupADC_oneshot();
 }
 
-void board_init(void) {
+i2c_master_bus_handle_t board_minimal_init(void){
     gpio_install_isr_service(0);
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     board_init_spi();
-    touch_init(i2c_bus_handle);
-    BQ2562x_init(i2c_bus_handle);
-    pic_set_board_defaults();
     button_init(btn_callback);
+    sleep_init();
+    return i2c_bus_handle;
+}
+
+void board_minimal_init_components(i2c_master_bus_handle_t i2c_bus_handle){
+    display_minimal_init();
     ioe_init(i2c_bus_handle);
-    init_CO5300();
-    pic_create_periodic_timer(&battery_meassure_init);
+    BQ2562x_init(i2c_bus_handle);
+    pic_create_periodic_timer(&meassure_battery);
+    touch_init(i2c_bus_handle);
+}
+
+void board_full_init_components(i2c_master_bus_handle_t i2c_bus_handle){
+    ioe_init(i2c_bus_handle);
+    display_full_init();
+    BQ2562x_init(i2c_bus_handle);
+    pic_create_periodic_timer(&meassure_battery);
+    pic_set_board_defaults();
+    touch_init(i2c_bus_handle);
+}
+
+void board_init(void) {
+    i2c_master_bus_handle_t i2c_bus_handle = board_minimal_init();
+    switch (esp_sleep_get_wakeup_cause()) {
+        case ESP_SLEEP_WAKEUP_GPIO:
+            board_minimal_init_components(i2c_bus_handle);
+            wake_up_all();
+            break;
+        case ESP_SLEEP_WAKEUP_TIMER:
+            BQ2562x_init(i2c_bus_handle);
+            meassure_battery(); // yeah, its bad, it must wait while data isn't done then check and sleep
+            esp_deep_sleep_start();
+            break;
+        default:
+            board_full_init_components(i2c_bus_handle);
+    }
 }

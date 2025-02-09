@@ -56,17 +56,19 @@ void display_hw_reset(){
 }
 
 
-
-void init_CO5300(void)
-{
+void display_minimal_init(void) {
     add_spi_CO5300_dev(&spi_lcd_handle);
+}
+
+void display_full_init(void) {
+    display_minimal_init();
     display_hw_reset();
     INIT_CMDS(display_send_spi);
     ESP_LOGI(TAG, "Init done!");
 }
 
 
-void display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint16_t Yend){
+void display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart, uint16_t Yend) {
 	Xstart=Xstart+0x06;
 	Xend=Xend+0x06;
 	uint8_t column_data[] = {Xstart>>8, Xstart&0xff, Xend>>8, Xend&0xff};
