@@ -23,6 +23,10 @@
 
 #define MS_TO_US(ms) ((ms) * 1000)
 
+uint16_t vbus
+int16_t ibus
+uint16_t vbat
+int16_t ibat
 
 void board_init(void);
 

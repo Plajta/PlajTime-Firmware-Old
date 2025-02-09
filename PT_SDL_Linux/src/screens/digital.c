@@ -34,6 +34,8 @@ lv_obj_t* pt_watchface_digital(void)
     // create label
     label_clock = lv_label_create(digital);
     label_date = lv_label_create(digital);
+    label_battery = lv_label_create(digital);                             // Added Battery and USB stats labes
+    label_pbus = lv_label_create(digital);                                // Added Battery and USB stats labes
 
     pt_watchface_digital_update_time();
 
@@ -43,8 +45,17 @@ lv_obj_t* pt_watchface_digital(void)
     lv_label_set_text(label_date, date_string);
     lv_obj_align(label_date, LV_ALIGN_CENTER, 0, 24);
 
+    lv_label_set_text(label_battery, batt_stat);                          // Added Battery and USB stats labes
+    lv_obj_align(label_battery, LV_ALIGN_CENTER, -60, -100);              // Added Battery and USB stats labes
+
+    lv_label_set_text(label_pbus, pbus_stat);                             // Added Battery and USB stats labes
+    lv_obj_align(label_pbus, LV_ALIGN_CENTER, 60, -100);                  // Added Battery and USB stats labes
+
     lv_obj_set_style_text_font(label_clock, &lv_font_montserrat_48, 0);
     lv_obj_set_style_text_font(label_date, &lv_font_montserrat_26, 0);
+
+    lv_obj_set_style_text_font(label_battery, &lv_font_montserrat_14, 0);  // Added Battery and USB stats labes
+    lv_obj_set_style_text_font(label_pbus, &lv_font_montserrat_14, 0);     // Added Battery and USB stats labes
 
     digital_timer = lv_timer_create(pt_watchface_digital_tick, 100, NULL);
     lv_obj_add_event_cb(digital, pt_watchface_digital_remove_timer, LV_EVENT_DELETE, NULL);
@@ -74,8 +85,14 @@ void pt_watchface_digital_update_time(void)
 
     sprintf(date_string, "%d. %02d. %02d", day, mon, year);
 
+    sprintf(batt_stat, "Battery\n%4d mV\n%4d mA", 4128, -35);              // Added Battery and USB stats labes
+    sprintf(pbus_stat, "USB\n%4d mV\n%4d mA", 4600, 120);                  // Added Battery and USB stats labes
+
     lv_obj_invalidate(label_clock);
     lv_obj_invalidate(label_date);
+
+    lv_obj_invalidate(label_battery);                                      // Added Battery and USB stats labes
+    lv_obj_invalidate(label_pbus);                                         // Added Battery and USB stats labes
 }
 
 void pt_watchface_digital_remove_timer(lv_event_t * event){

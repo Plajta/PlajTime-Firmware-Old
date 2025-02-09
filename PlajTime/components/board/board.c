@@ -51,10 +51,10 @@ void pic_set_board_defaults(){
 }
 
 void meassure_battery(){
-    uint16_t vbus = BQ2562x_getVBUS();
-    int16_t ibus = BQ2562x_getIBUS();
-    uint16_t vbat = BQ2562x_getVBAT();
-    int16_t ibat = BQ2562x_getIBAT();
+    vbus = BQ2562x_getVBUS();
+    ibus = BQ2562x_getIBUS();
+    vbat = BQ2562x_getVBAT();
+    ibat = BQ2562x_getIBAT();
     BQ2562x_VBUSStat bus_stat = BQ2562x_getVBUSStat();
     BQ2562x_ChargeStat charge_stat = BQ2562x_getChargeStat();
 
