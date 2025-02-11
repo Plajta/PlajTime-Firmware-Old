@@ -1,6 +1,8 @@
 #ifndef BOARD_H
 #define BOARD_H
 
+#include <stdint.h>
+
 #define DISPLAY_SPI_HOST    SPI2_HOST
 
 #define SCL_GPIO 21
@@ -23,10 +25,10 @@
 
 #define MS_TO_US(ms) ((ms) * 1000)
 
-uint16_t vbus
-int16_t ibus
-uint16_t vbat
-int16_t ibat
+static uint16_t vbus;
+static int16_t ibus;
+static uint16_t vbat;
+static int16_t ibat;
 
 void board_init(void);
 
