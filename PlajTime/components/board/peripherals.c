@@ -2,6 +2,7 @@
 #include "driver/i2c_master.h"
 #include "board.h"
 #include "esp_timer.h"
+#include "nvs_flash.h"
 void board_init_spi(void) {
     spi_bus_config_t spi_bus_conf = {
         .sclk_io_num = BOARD_SPI_CLK,
@@ -36,4 +37,15 @@ void pic_create_periodic_timer(esp_timer_cb_t battery_meassure_init){
     esp_timer_handle_t battery_adc_timer = NULL;
     ESP_ERROR_CHECK(esp_timer_create(&battery_adc_timer_args, &battery_adc_timer));
     ESP_ERROR_CHECK(esp_timer_start_periodic(battery_adc_timer, MS_TO_US(BATTERY_ASK_PERIOD_MS)));
+}
+
+
+esp_err_t init_nvs(){
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES ||
+        ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ret = nvs_flash_init();
+    }
+    return ret;
 }

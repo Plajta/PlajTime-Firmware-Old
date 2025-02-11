@@ -1,21 +1,18 @@
-#include <soc/gpio_num.h>
-#include <stdbool.h>
-#include <sys/_intsup.h>
 #include "board.h"
 #include "button.h"
 #include "driver/gpio.h"
 #include "driver/i2c_types.h"
 #include "esp_sleep.h"
-#include "freertos/idf_additions.h"
-#include "freertos/projdefs.h"
-#include "ioe_tca6408a.h"
+#include "esp_log.h"
+
 #include "sleep.h"
+#include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
 #include "amoled_co5300.h"
 #include "peripherals.c"
 #include "ble_module.h"
-#include "esp_log.h"
+
 
 static const char* TAG = "Board";
 
@@ -76,6 +73,7 @@ void meassure_battery(){
 }
 
 i2c_master_bus_handle_t board_minimal_init(void){
+    init_nvs();
     gpio_install_isr_service(0);
     i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
     board_init_spi();

@@ -1,14 +1,17 @@
 #include "sleep.h"
 #include "amoled_co5300.h"
+#include "ble_module.h"
 #include "board.h"
 #include "button.h"
 #include "esp_sleep.h"
 
 void sleep_all_components(){
     display_sleep();
+    ble_sleep();
 }
 void wake_up_all_components(){
     display_wakeup();
+    ble_wakeup();
 }
 
 void sleep_all(){
