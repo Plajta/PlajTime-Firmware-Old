@@ -205,6 +205,11 @@ BQ2562x_ChargeStat BQ2562x_getChargeStat()
     return stat;
 }
 
+uint8_t BQ2562x_getFaultStatus()
+{
+    return BQ2562x_readReg(FAULT_Status_0);
+}
+
 uint8_t BQ2562x_getPartInformation()
 {
     return BQ2562x_readReg(Part_Information);

@@ -57,6 +57,7 @@ void meassure_battery(){
     ibat = BQ2562x_getIBAT();
     BQ2562x_VBUSStat bus_stat = BQ2562x_getVBUSStat();
     BQ2562x_ChargeStat charge_stat = BQ2562x_getChargeStat();
+    uint8_t fault_stat = BQ2562x_getFaultStatus();
 
     ESP_LOGI(TAG, "Testing, getting BATT V : %d", vbat);
     ESP_LOGI(TAG, "Testing, getting BATT I : %d", ibat);
@@ -64,6 +65,7 @@ void meassure_battery(){
     ESP_LOGI(TAG, "Testing, getting BUS I : %d", ibus);
     ESP_LOGI(TAG, "Testing, getting VBUS status: %d", bus_stat);
     ESP_LOGI(TAG, "Testing, getting Status charging: %d", charge_stat);
+    ESP_LOGI(TAG, "Testing, getting FAULT status: %d", fault_stat);
 
     if ((charge_stat == BQ2562X_CHARGE_STAT_TERMINATED) && (vbus < 4000) && (vbat < 3200)) {
         ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");

@@ -148,6 +148,7 @@ bool BQ2562x_getTSEnabled();
 float BQ2562x_getTSBias();
 BQ2562x_VBUSStat BQ2562x_getVBUSStat();
 BQ2562x_ChargeStat BQ2562x_getChargeStat();
+uint8_t BQ2562x_getFaultStatus();
 uint8_t BQ2562x_getPartInformation();
 uint8_t BQ2562x_readCurentLimit();
 
