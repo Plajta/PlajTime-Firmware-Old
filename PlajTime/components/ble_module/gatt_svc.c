@@ -21,20 +21,22 @@ static int date_characteristic_access_cb(uint16_t conn_handle, uint16_t attr_han
             ESP_LOGI(TAG, "characteristic write by nimble stack; attr_handle=%d", attr_handle);
         }
         if (attr_handle == date_characteristic_handle) {
-            if (ctxt->om->om_len == 6) {
+            if (ctxt->om->om_len == 10) {
                 uint8_t *data = ctxt->om->om_data;
                 struct tm timeinfo;
-                timeinfo.tm_year = ((data[0] << 8) | data[1]) - 1900;
-                timeinfo.tm_mon = data[2] - 1; // counting from zero
+                timeinfo.tm_year = ((data[1] << 8) | data[0]) - 1900;
+                timeinfo.tm_mon = data[2] - 1;
                 timeinfo.tm_mday = data[3];
                 timeinfo.tm_hour = data[4];
                 timeinfo.tm_min = data[5];
-                timeinfo.tm_sec = 0;
-
+                timeinfo.tm_sec = data[6];
+                timeinfo.tm_wday = data[7] % 7;
                 struct timeval tv = {
                     .tv_sec = mktime(&timeinfo),
-                    .tv_usec = 0
+                    .tv_usec = SECONDS_FRACTIONS_TO_US(data[8])
                 };
+                ESP_LOGI(TAG, "Recived Time: Year: %i, Mon: %i, day: %i, Hour: %i, Min: %i, Sec: %i, WDay: %i, Usec: %li",
+                    timeinfo.tm_year + 1900, timeinfo.tm_mon + 1, timeinfo.tm_wday, timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec, timeinfo.tm_wday, tv.tv_usec);
                 settimeofday(&tv, NULL);
                 return rc;
             }

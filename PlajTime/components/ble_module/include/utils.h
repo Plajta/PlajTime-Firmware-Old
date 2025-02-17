@@ -12,4 +12,6 @@
         return; \
     }
 
+#define SECONDS_FRACTIONS_TO_US(fractions) ((fractions) * 1000000 / 256)
+
 #endif
