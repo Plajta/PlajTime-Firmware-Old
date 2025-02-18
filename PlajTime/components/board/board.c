@@ -2,17 +2,18 @@
 #include "button.h"
 #include "driver/gpio.h"
 #include "driver/i2c_types.h"
+#include "esp_err.h"
 #include "esp_sleep.h"
-#include "esp_log.h"
-
+#include "esp_log.h" // IWYU pragma: keep
 #include "sleep.h"
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
 #include "amoled_co5300.h"
-#include "peripherals.c"
+#include "peripherals.h"
 #include "ble_module.h"
-
+#include "battery.h"
+#include "utils_module.h"
 
 static const char* TAG = "Board";
 
@@ -25,12 +26,12 @@ void btn_callback(int event){
     switch (event) {
         case BUTTON_STATE_CLICKED:
             if (sleep){
-                sleep_all();
+                CHECK_ERROR_NO_RETURN(sleep_all(), "Failed to put all to sleep");
                 sleep = false;
             }
             else {
                 wake_up_all();
-                sleep = true;
+                CHECK_ERROR_NO_RETURN(sleep = true, "Failed to put all to sleep");
             }
         break;
         case BUTTON_STATE_HOLD:
@@ -39,72 +40,42 @@ void btn_callback(int event){
     }
 }
 
-void pic_set_board_defaults(){
-    BQ2562x_setChargeCurrent(180);
-    BQ2562x_setIbatPk(BQ2562x_IBATPk_Limit1_5A);
-    BQ2562x_setTopOff(BQ2562x_Timer17Min);
-    BQ2562x_enableTS(false);
-    BQ2562x_setupADC_oneshot();
+esp_err_t board_minimal_init(i2c_master_bus_handle_t * i2c_bus_handle){
+    CHECK_ERROR(init_nvs(), "Failed to init NVS");
+    CHECK_ERROR(gpio_install_isr_service(0), "Failed to install gpio isr service");
+    CHECK_ERROR(board_init_i2c(i2c_bus_handle), "Failed to init i2c");
+    CHECK_ERROR(board_init_spi(), "Failed to init spi");
+    CHECK_ERROR(button_init(btn_callback), "Failed to init button");
+    CHECK_ERROR(sleep_init(), "Failed to init sleep");
+    return ESP_OK;
 }
 
-void meassure_battery(){
-    vbus = BQ2562x_getVBUS();
-    ibus = BQ2562x_getIBUS();
-    vbat = BQ2562x_getVBAT();
-    ibat = BQ2562x_getIBAT();
-    BQ2562x_VBUSStat bus_stat = BQ2562x_getVBUSStat();
-    BQ2562x_ChargeStat charge_stat = BQ2562x_getChargeStat();
-    uint8_t fault_stat = BQ2562x_getFaultStatus();
-
-    ESP_LOGI(TAG, "Testing, getting BATT V : %d", vbat);
-    ESP_LOGI(TAG, "Testing, getting BATT I : %d", ibat);
-    ESP_LOGI(TAG, "Testing, getting BUS V : %d", vbus);
-    ESP_LOGI(TAG, "Testing, getting BUS I : %d", ibus);
-    ESP_LOGI(TAG, "Testing, getting VBUS status: %d", bus_stat);
-    ESP_LOGI(TAG, "Testing, getting Status charging: %d", charge_stat);
-    ESP_LOGI(TAG, "Testing, getting FAULT status: %d", fault_stat);
-
-    if ((charge_stat == BQ2562X_CHARGE_STAT_TERMINATED) && (vbus < 4000) && (vbat < 3200)) {
-        ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");
-        BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
-    }
-
-    BQ2562x_setupADC_oneshot();
-}
-
-i2c_master_bus_handle_t board_minimal_init(void){
-    init_nvs();
-    gpio_install_isr_service(0);
-    i2c_master_bus_handle_t i2c_bus_handle = board_init_i2c();
-    board_init_spi();
-    button_init(btn_callback);
-    sleep_init();
-    return i2c_bus_handle;
-}
-
-void board_minimal_init_components(i2c_master_bus_handle_t i2c_bus_handle){
-    display_minimal_init();
+esp_err_t board_minimal_init_components(i2c_master_bus_handle_t i2c_bus_handle){
+    CHECK_ERROR(display_minimal_init(), "Failed to init display");
     ioe_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
     pic_create_periodic_timer(&meassure_battery);
     touch_init(i2c_bus_handle);
+    return ESP_OK;
 }
 
-void board_full_init_components(i2c_master_bus_handle_t i2c_bus_handle){
+esp_err_t board_full_init_components(i2c_master_bus_handle_t i2c_bus_handle){
     ioe_init(i2c_bus_handle);
-    display_full_init();
+    CHECK_ERROR(display_full_init(), "Failed to init display");
     BQ2562x_init(i2c_bus_handle);
     pic_create_periodic_timer(&meassure_battery);
     pic_set_board_defaults();
     touch_init(i2c_bus_handle);
+    return ESP_OK;
 }
 
-void board_init(void) {
-    i2c_master_bus_handle_t i2c_bus_handle = board_minimal_init();
+esp_err_t board_init(void) {
+    i2c_master_bus_handle_t i2c_bus_handle;
+    CHECK_ERROR(board_minimal_init(&i2c_bus_handle), "Failed to init board");
     switch (esp_sleep_get_wakeup_cause()) {
         case ESP_SLEEP_WAKEUP_GPIO:
-            board_minimal_init_components(i2c_bus_handle);
-            wake_up_all();
+            CHECK_ERROR(board_minimal_init_components(i2c_bus_handle), "Failed to init components");
+            CHECK_ERROR(wake_up_all(), "Failed to wake up all");
             break;
         case ESP_SLEEP_WAKEUP_TIMER:
             BQ2562x_init(i2c_bus_handle);
@@ -112,7 +83,8 @@ void board_init(void) {
             esp_deep_sleep_start();
             break;
         default:
-            board_full_init_components(i2c_bus_handle);
-            ble_init();
+            CHECK_ERROR(board_full_init_components(i2c_bus_handle), "Failed to init components");
+            CHECK_ERROR(ble_init(), "Failed to init ble");
     }
+    return ESP_OK;
 }

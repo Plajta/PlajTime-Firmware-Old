@@ -1,11 +1,11 @@
 #ifndef SLEEP_H
 #define SLEEP_H
 
+#include "esp_err.h"
 #define DEEPSLEEP_PERIOD_MS 10000
 
-void sleep_init(void);
-void sleep_all();
-void wake_up_all();
-int get_after_sleep_state();
+esp_err_t sleep_init(void);
+esp_err_t sleep_all();
+esp_err_t wake_up_all();
 
 #endif

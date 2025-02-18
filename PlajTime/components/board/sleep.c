@@ -1,29 +1,36 @@
 #include "sleep.h"
 #include "amoled_co5300.h"
 #include "ble_module.h"
+#include "esp_err.h"
 #include "utils_module.h"
 #include "button.h"
 #include "esp_sleep.h"
+#include "esp_log.h" // IWYU pragma: keep
+static const char* TAG = "Sleep";
 
-void sleep_all_components(){
-    display_sleep();
-    ble_sleep();
+esp_err_t sleep_all_components(){
+    CHECK_ERROR(display_sleep(), "Failed to put display to sleep");
+    CHECK_ERROR(ble_sleep(), "Failed to put ble to sleep");
+    return ESP_OK;
 }
-void wake_up_all_components(){
-    display_wakeup();
-    ble_wakeup();
+esp_err_t wake_up_all_components(){
+    CHECK_ERROR(display_wakeup(), "Failed to wake up display");
+    CHECK_ERROR(ble_wakeup(), "Failed to wake up ble");
+    return ESP_OK;
 }
 
-void sleep_all(){
-    sleep_all_components();
+esp_err_t sleep_all(){
+    esp_err_t ret = sleep_all_components();
     esp_deep_sleep_start();
+    return ret;
 }
 
-void wake_up_all(){
-    wake_up_all_components();
+esp_err_t wake_up_all(){
+    return wake_up_all_components();
 }
 
-void sleep_init(void){
-    ESP_ERROR_CHECK(esp_deep_sleep_enable_gpio_wakeup(BIT(BTN_GPIO), ESP_GPIO_WAKEUP_GPIO_HIGH));
-    ESP_ERROR_CHECK(esp_sleep_enable_timer_wakeup(MS_TO_US(DEEPSLEEP_PERIOD_MS)));
+esp_err_t sleep_init(void){
+    CHECK_ERROR(esp_deep_sleep_enable_gpio_wakeup(BIT(BTN_GPIO), ESP_GPIO_WAKEUP_GPIO_HIGH), "Failed to enable gpio wakeup");
+    CHECK_ERROR(esp_sleep_enable_timer_wakeup(MS_TO_US(DEEPSLEEP_PERIOD_MS)), "Failed to enable timer wakeup");
+    return ESP_OK;
 }
