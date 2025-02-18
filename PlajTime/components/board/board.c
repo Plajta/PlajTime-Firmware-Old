@@ -55,7 +55,7 @@ esp_err_t board_minimal_init_components(i2c_master_bus_handle_t i2c_bus_handle){
     ioe_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
     pic_create_periodic_timer(&meassure_battery);
-    touch_init(i2c_bus_handle);
+    CHECK_ERROR(touch_init(i2c_bus_handle), "Failed to init touch");
     return ESP_OK;
 }
 
@@ -65,7 +65,7 @@ esp_err_t board_full_init_components(i2c_master_bus_handle_t i2c_bus_handle){
     BQ2562x_init(i2c_bus_handle);
     pic_create_periodic_timer(&meassure_battery);
     pic_set_board_defaults();
-    touch_init(i2c_bus_handle);
+    CHECK_ERROR(touch_init(i2c_bus_handle), "Failed to init touch");
     return ESP_OK;
 }
 
