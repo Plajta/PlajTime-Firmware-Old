@@ -1,6 +1,6 @@
 #include "host/ble_hs.h"
 #include "services/gatt/ble_svc_gatt.h"
-#include "utils.h"
+#include "utils_module.h"
 #include "gatt_svc.h"
 #include <sys/time.h>
 #include "host/ble_gatt.h"

@@ -23,8 +23,6 @@
 
 #define BATTERY_ASK_PERIOD_MS 5000
 
-#define MS_TO_US(ms) ((ms) * 1000)
-
 static uint16_t vbus;
 static int16_t ibus;
 static uint16_t vbat;

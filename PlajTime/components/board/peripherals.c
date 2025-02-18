@@ -1,6 +1,7 @@
 #include "driver/spi_common.h"
 #include "driver/i2c_master.h"
 #include "board.h"
+#include "utils_module.h"
 #include "esp_timer.h"
 #include "nvs_flash.h"
 void board_init_spi(void) {

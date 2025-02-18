@@ -5,7 +5,7 @@
 #include <freertos/task.h>
 #include "host/ble_hs.h"
 #include "nimble/nimble_port.h"
-#include "utils.h"
+#include "utils_module.h"
 #include "gap.h"
 #include "gatt_svc.h"
 

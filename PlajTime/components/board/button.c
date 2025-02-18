@@ -6,6 +6,7 @@
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "utils_module.h"
 
 static uint32_t last_isr_time = 0;
 static uint32_t last_hold_time = 0;

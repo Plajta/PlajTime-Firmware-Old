@@ -4,7 +4,7 @@
 #include "host/util/util.h"
 #include "services/gap/ble_svc_gap.h"
 #include "host/ble_gap.h"
-#include "utils.h"
+#include "utils_module.h"
 #include <stdint.h>
 
 static const char* TAG = "BLE-GAP";
