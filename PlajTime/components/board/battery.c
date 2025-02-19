@@ -7,7 +7,8 @@
 static const char* TAG = "Battery";
 
 void pic_set_board_defaults(){
-    BQ2562x_setChargeCurrent(180);
+    bat_dead = false;
+    BQ2562x_setChargeCurrentLimit(160);
     BQ2562x_setIbatPk(BQ2562x_IBATPk_Limit1_5A);
     BQ2562x_setTopOff(BQ2562x_Timer17Min);
     BQ2562x_enableTS(false);
@@ -15,10 +16,10 @@ void pic_set_board_defaults(){
 }
 
 void meassure_battery(){
-    uint16_t vbus = BQ2562x_getVBUS();
-    int16_t ibus = BQ2562x_getIBUS();
-    uint16_t vbat = BQ2562x_getVBAT();
-    int16_t ibat = BQ2562x_getIBAT();
+    vbus = BQ2562x_getVBUS();
+    ibus = BQ2562x_getIBUS();
+    vbat = BQ2562x_getVBAT();
+    ibat = BQ2562x_getIBAT();
     BQ2562x_VBUSStat bus_stat = BQ2562x_getVBUSStat();
     BQ2562x_ChargeStat charge_stat = BQ2562x_getChargeStat();
     uint8_t fault_stat = BQ2562x_getFaultStatus();
@@ -30,10 +31,22 @@ void meassure_battery(){
     ESP_LOGI(TAG, "Testing, getting VBUS status: %d", bus_stat);
     ESP_LOGI(TAG, "Testing, getting Status charging: %d", charge_stat);
     ESP_LOGI(TAG, "Testing, getting FAULT status: %d", fault_stat);
+    ESP_LOGI(TAG, "Testing, getting FAULT flag: %d", BQ2562x_getFaultFlag());
+    ESP_LOGI(TAG, "Testing, getting TS status: %d", BQ2562x_getTSEnabled());
+    ESP_LOGI(TAG, "Testing, getting TS bias: %f", BQ2562x_getTSBias());
+    ESP_LOGI(TAG, "Testing, getting current limit: %d", BQ2562x_getChargeCurrentLimit());
+
 
     if ((charge_stat == BQ2562X_CHARGE_STAT_TERMINATED) && (vbus < 4000) && (vbat < 3200)) {
-        ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");
-        BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
+        if (bat_dead) {
+            ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");
+            BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
+        }
+        else {
+            bat_dead = true;
+        }
+    } else {
+        bat_dead = false;
     }
 
     BQ2562x_setupADC_oneshot();
@@ -46,5 +59,5 @@ void pic_create_periodic_timer(esp_timer_cb_t battery_meassure_init){
     };
     esp_timer_handle_t battery_adc_timer = NULL;
     ESP_ERROR_CHECK(esp_timer_create(&battery_adc_timer_args, &battery_adc_timer));
-    ESP_ERROR_CHECK(esp_timer_start_periodic(battery_adc_timer, MS_TO_US(BATTERY_ASK_PERIOD_MS)));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(battery_adc_timer, BATTERY_ASK_PERIOD_MS*1000));
 }
