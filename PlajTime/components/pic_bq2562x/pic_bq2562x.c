@@ -102,7 +102,7 @@ static void BQ2562x_writeReg(Register reg, uint16_t data) {
     uint16_t mask = ((1 << bits) - 1) << reg.start;
     bytes = (bytes & ~mask) | ((data << reg.start) & mask);
 
-    usleep(1*1000);  // TODO: Actually fix this peace of ***
+    usleep(1*1000);  // TODO: Actually fix this peace of ****
 
     i2c_master_transmit(dev_handle, (uint8_t[]){reg.address, bytes}, reg.size+1, -1);
 }
