@@ -102,8 +102,6 @@ static void BQ2562x_writeReg(Register reg, uint16_t data) {
     uint16_t mask = ((1 << bits) - 1) << reg.start;
     bytes = (bytes & ~mask) | ((data << reg.start) & mask);
 
-    usleep(1*1000);  // TODO: Actually fix this peace of ****
-
     i2c_master_transmit(dev_handle, (uint8_t[]){reg.address, bytes}, reg.size+1, -1);
 }
 
@@ -111,11 +109,8 @@ static float BQ2562x_fromRaw(uint16_t raw, float step, uint16_t origin) {
     return (raw - origin) * step;
 }
 
-static uint16_t BQ2562x_toRaw(float value, float step, uint16_t origin) {
-
-    //uint16_t calc = origin + (value * (1/step));
-    //ESP_LOGW(TAG, "calc value: %d", calc);
-    return origin + (value * step);
+static uint16_t BQ2562x_toRaw(uint16_t value, uint16_t step, uint16_t origin) {
+    return origin + (value/step);
 }
 
 // public functions
@@ -240,8 +235,6 @@ uint16_t BQ2562x_getChargeCurrentLimit()
     return round(BQ2562x_fromRaw(current, 40.0f, 0x0));
 }
 
-// TODO: Tady jsem skončil...
-
 void BQ2562x_setWD(BQ2562x_WatchdogTimer timer)
 {
     BQ2562x_writeReg(Charger_Control_0_WATCHDOG, (uint8_t)(timer));
@@ -303,9 +296,7 @@ void BQ2562x_setChargeCurrentLimit(uint16_t current)
 {
     if (current >= BQ2562X_MIN_CHARGING_CURRENT && current <= BQ2562X_MAX_CHARGING_CURRENT)
     {
-        uint16_t value = round(BQ2562x_toRaw(current, 0.025f, 0x0));
-        //usleep(10*1000);
-        //uint16_t value = (uint16_t)(current*(1/40.0f));
+        uint16_t value = round(BQ2562x_toRaw(current, 40, 0x0));
         BQ2562x_writeReg(Charge_Current_Limit_ICHG, value);
     }
 }
@@ -326,7 +317,7 @@ void BQ2562x_setVINDPM(uint16_t voltage)
 {
     if (voltage >= BQ2562X_MIN_VINDPM_VOLTAGE && voltage <= BQ2562X_MAX_VINDPM_VOLTAGE)
     {
-        uint16_t value = BQ2562x_toRaw(voltage, 0.025f, 0x0);
+        uint16_t value = BQ2562x_toRaw(voltage, 40, 0x0);
         BQ2562x_writeReg(Input_Current_Limit_VINDPM, value);
     }
 }
@@ -335,7 +326,7 @@ void BQ2562x_setIINDPM(uint16_t current)
 {
     if (current >= BQ2562X_MIN_IINDPM_CURRENT && current <= BQ2562X_MAX_IINDPM_CURRENT)
     {
-        uint16_t value = BQ2562x_toRaw(current, 0.05f, 0x0);
+        uint16_t value = BQ2562x_toRaw(current, 20, 0x0);
         BQ2562x_writeReg(Input_Current_Limit_IINDPM, value);
     }
 }
@@ -344,7 +335,7 @@ void BQ2562x_setITERM(uint16_t current)
 {
     if (current >= BQ2562X_MIN_ITERM_CURRENT && current <= BQ2562X_MAX_ITERM_CURRENT)
     {
-        uint16_t value = BQ2562x_toRaw(current, 0.2f, 0x0);
+        uint16_t value = BQ2562x_toRaw(current, 5, 0x0);
         BQ2562x_writeReg(Termination_Control_0_ITERM, value);
     }
 }
