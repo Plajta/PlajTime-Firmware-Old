@@ -11,6 +11,9 @@
 
 static const char* TAG = "Touch";
 
+static void (*touch_callback)(void *) = NULL;
+static void* touch_callback_args = NULL;
+
 static i2c_master_dev_handle_t touch_dev_handle;
 static touch_data_t touch_buf; // touch can be as array of touches
 static SemaphoreHandle_t touch_mutex;
@@ -51,6 +54,9 @@ static void touch_task(void* arg){
         if (!are_touches_same(last_touch, touch_now)){
             xSemaphoreTake(touch_mutex, portMAX_DELAY);
             touch_buf = touch_now;
+            if (touch_callback != NULL){
+                touch_callback(touch_callback_args);
+            }
             xSemaphoreGive(touch_mutex);
         }
     }
@@ -109,4 +115,10 @@ esp_err_t touch_init(i2c_master_bus_handle_t bus_handle) {
     CHECK_ERROR(create_touch_mutex(), "Failed to create touch mutex");
     CHECK_ERROR(touch_init_gpio_int(), "Failed to init touch gpio int");
     return ESP_OK;
+}
+
+
+void touch_set_callback(void (*cb)(), void* args){
+    touch_callback = cb;
+    touch_callback_args = args;
 }
