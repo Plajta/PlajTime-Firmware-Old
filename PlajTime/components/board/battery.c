@@ -37,6 +37,7 @@ void meassure_battery(){
     ESP_LOGI(TAG, "Testing, getting TS status: %d", ts_en);
     ESP_LOGI(TAG, "Testing, getting TS bias: %f", BQ2562x_getTSBias());
     ESP_LOGI(TAG, "Testing, getting current limit: %d", BQ2562x_getChargeCurrentLimit());
+    ESP_LOGI(TAG, "Testing, is it even set to charge? %d", BQ2562x_getChargingEnabled());
 
     if (ts_en != TS_INSTALLED) {
         BQ2562x_enableTS(TS_INSTALLED);  // TODO: Actually fix this, instead of bruteforcing it...

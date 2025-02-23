@@ -144,6 +144,7 @@ int16_t BQ2562x_getIBUS();
 uint16_t BQ2562x_getVBAT();
 int16_t BQ2562x_getIBAT();
 bool BQ2562x_getADCDone();
+bool BQ2562x_getChargingEnabled();
 bool BQ2562x_getTSEnabled();
 float BQ2562x_getTSBias();
 BQ2562x_VBUSStat BQ2562x_getVBUSStat();

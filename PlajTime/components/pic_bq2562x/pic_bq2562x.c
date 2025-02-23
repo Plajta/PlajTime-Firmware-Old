@@ -139,9 +139,8 @@ uint16_t BQ2562x_getVBUS()
 int16_t BQ2562x_getIBUS()
 {
     uint16_t value = BQ2562x_readReg(IBUS_ADC);
-    return (value >= 0x7830 && value <= 0x7fff) ?
-            round(BQ2562x_fromRaw(value, 2.0f, 0x7fff + 1)) :
-            round(BQ2562x_fromRaw(value, 2.0f, 0x0));
+    uint16_t origin = (value >= 0x7830 && value <= 0x7fff) ? 0x7fff + 1 : 0;
+    return round(BQ2562x_fromRaw(value, 2.0f, origin));
 }
 
 uint16_t BQ2562x_getVBAT()
@@ -156,9 +155,8 @@ int16_t BQ2562x_getIBAT()
     uint16_t value = BQ2562x_readReg(IBAT_ADC);
     if (value != invalid)
     {
-        return (value >= 0x38ad && value <= 0x3fff) ?
-                round(BQ2562x_fromRaw(value, 4.0f, 0x3fff + 1)) :
-                round(BQ2562x_fromRaw(value, 4.0f, 0x0));
+        uint16_t origin = (value >= 0x38ad && value <= 0x3fff) ? 0x3fff + 1 : 0;
+        return round(BQ2562x_fromRaw(value, 4.0f, origin));
     }
     return invalid;
 }
@@ -166,6 +164,12 @@ int16_t BQ2562x_getIBAT()
 bool BQ2562x_getADCDone()
 {
     bool value = BQ2562x_readReg(Charger_Status_0_ADC_DONE);
+    return value;
+}
+
+bool BQ2562x_getChargingEnabled()
+{
+    bool value = BQ2562x_readReg(Charger_Control_0_EN_CHG);
     return value;
 }
 
