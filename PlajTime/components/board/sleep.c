@@ -19,6 +19,7 @@ void reset_sleep_enter_timer(){
 }
 
 void sleep_by_timer_cb(){
+    if (sleep_time_ms < 0) return;
     sleep_all();
 }
 
@@ -61,7 +62,9 @@ esp_err_t wake_up_all(){
 esp_err_t sleep_init(void){
     CHECK_ERROR(esp_deep_sleep_enable_gpio_wakeup(BIT(BTN_GPIO), ESP_GPIO_WAKEUP_GPIO_HIGH), "Failed to enable gpio wakeup");
     CHECK_ERROR(esp_sleep_enable_timer_wakeup(MS_TO_US(DEEPSLEEP_PERIOD_MS)), "Failed to enable timer wakeup");
-    touch_set_callback(touch_timer_reset, 0);
-    create_sleep_timer();
+    if (sleep_time_ms > 0){
+        touch_set_callback(touch_timer_reset, 0);
+        create_sleep_timer();
+    }
     return ESP_OK;
 }
