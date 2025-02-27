@@ -6,7 +6,6 @@
 #include <time.h>
 #include "amoled_co5300.h"
 #include "board.h"
-#include "esp_err.h"
 #include "indev/lv_indev.h"
 #include "lv_init.h"
 #include "lvgl.h" // IWYU pragma: keep
@@ -24,7 +23,7 @@ void rounder_event_cb(lv_event_t * e)
 }
 
 void app_main() {
-    ESP_ERROR_CHECK(board_init());
+    board_init();
     lv_init();
     static uint8_t buf1[LVGL_BUFFER];
     static uint8_t buf2[LVGL_BUFFER];

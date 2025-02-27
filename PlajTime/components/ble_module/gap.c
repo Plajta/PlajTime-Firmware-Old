@@ -11,7 +11,6 @@ static const char* TAG = "BLE-GAP";
 
 inline static void format_addr(char *addr_str, uint8_t addr[]);
 static void print_conn_desc(struct ble_gap_conn_desc *desc);
-static void start_advertising(void);
 static int gap_event_handler(struct ble_gap_event *event, void *arg);
 
 static uint8_t own_addr_type;
@@ -48,7 +47,7 @@ static void print_conn_desc(struct ble_gap_conn_desc *desc) {
              desc->sec_state.bonded);
 }
 
-static void start_advertising(void) {
+static esp_err_t start_advertising(void) {
     const char *name = ble_svc_gap_device_name();
     struct ble_hs_adv_fields adv_fields = {
         .flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP,
@@ -62,7 +61,7 @@ static void start_advertising(void) {
         .le_role = BLE_GAP_LE_ROLE_PERIPHERAL,
         .le_role_is_present = 1,
     };
-    CHECK_ERROR_NO_RETURN(ble_gap_adv_set_fields(&adv_fields), "failed to set advertising data")
+    CHECK_ERROR(ble_gap_adv_set_fields(&adv_fields), "failed to set advertising data")
     struct ble_hs_adv_fields rsp_fields = {
         .device_addr = addr_val,
         .device_addr_type = own_addr_type,
@@ -72,18 +71,19 @@ static void start_advertising(void) {
         .adv_itvl = BLE_GAP_ADV_ITVL_MS(500),
         .adv_itvl_is_present = 1,
     };
-    CHECK_ERROR_NO_RETURN(ble_gap_adv_rsp_set_fields(&rsp_fields), "failed to set scan response data");
+    CHECK_ERROR(ble_gap_adv_rsp_set_fields(&rsp_fields), "failed to set scan response data");
     struct ble_gap_adv_params adv_params = {
         .conn_mode = BLE_GAP_CONN_MODE_UND,
         .disc_mode = BLE_GAP_DISC_MODE_GEN,
         .itvl_min = BLE_GAP_ADV_ITVL_MS(500),
         .itvl_max = BLE_GAP_ADV_ITVL_MS(510),
     };
-    CHECK_ERROR_NO_RETURN(
+    CHECK_ERROR(
         ble_gap_adv_start(own_addr_type, NULL, BLE_HS_FOREVER, &adv_params, gap_event_handler, NULL),
         "failed to start advertising"
     );
     ESP_LOGI(TAG, "advertising started!");
+    return ESP_OK;
 }
 
 
@@ -125,10 +125,10 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
 
 void adv_init(void) {
     char addr_str[18] = {0};
-    CHECK_ERROR_NO_RETURN(ble_hs_util_ensure_addr(0), "device does not have any available bt address!");
+    ESP_ERROR_CHECK(ble_hs_util_ensure_addr(0));
     /* Figure out BT address to use while advertising (no privacy for now) */
-    CHECK_ERROR_NO_RETURN(ble_hs_id_infer_auto(0, &own_addr_type), "failed to infer address type!");
-    CHECK_ERROR_NO_RETURN(ble_hs_id_copy_addr(own_addr_type, addr_val, NULL), "failed to copy device address");
+    ESP_ERROR_CHECK(ble_hs_id_infer_auto(0, &own_addr_type));
+    ESP_ERROR_CHECK(ble_hs_id_copy_addr(own_addr_type, addr_val, NULL));
     format_addr(addr_str, addr_val);
     ESP_LOGI(TAG, "device address: %s", addr_str);
     start_advertising();

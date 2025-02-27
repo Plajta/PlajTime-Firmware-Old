@@ -28,8 +28,8 @@ esp_err_t create_sleep_timer(){
         .callback = sleep_by_timer_cb,
         .name = "Enter sleep timer"
     };
-    CHECK_ERROR_NO_MESSAGE(esp_timer_create(&sleep_enter_timer_args, &sleep_enter_timer));
-    CHECK_ERROR_NO_MESSAGE(esp_timer_start_once(sleep_enter_timer, SECONDS_TO_US(sleep_time_ms)));
+    CHECK_ERROR(esp_timer_create(&sleep_enter_timer_args, &sleep_enter_timer), "Failed to create sleep timer");
+    CHECK_ERROR(esp_timer_start_once(sleep_enter_timer, SECONDS_TO_US(sleep_time_ms)), "Failed to start sleep timer");
     return ESP_OK;
 }
 

@@ -92,7 +92,7 @@ esp_err_t display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart,
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
     size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
-    CHECK_ERROR_NO_RETURN(display_send_pixels(px_map, writesize), "Failed to send lvgl buffer");
+    display_send_pixels(px_map, writesize);
     lv_display_flush_ready(display);
 }
 
@@ -100,6 +100,7 @@ esp_err_t display_sleep(void){
     CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SLEEP_IN, NULL, 0), "Failed to sleep display");
     return ESP_OK;
 }
+
 esp_err_t display_wakeup(void){
     CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0), "Failed to sleep display");
     return ESP_OK;
