@@ -1,7 +1,7 @@
 menu "PlajTime Board configuration"
 menu "Battery Settings"
 config BATTERY_ASK_PERIOD_MS
-    string "Battery ask interval (ms)"
+    int "Battery ask interval (ms)"
     range 1000 30000
     default 5000
     help
@@ -75,7 +75,7 @@ config DEFAULT_SLEEP_900S
 
 endchoice
 config DEFAULT_SLEEP_TIMER_VALUE
-    int "Deep Sleep Timer Value"
+    int
     default -1 if DEFAULT_SLEEP_OFF
     default 5000 if DEFAULT_SLEEP_5S
     default 10000 if DEFAULT_SLEEP_10S
@@ -84,7 +84,6 @@ config DEFAULT_SLEEP_TIMER_VALUE
     default 60000 if DEFAULT_SLEEP_60S
     default 300000 if DEFAULT_SLEEP_300S
     default 900000 if DEFAULT_SLEEP_900S
-    depends on DEFAULT_SLEEP_TIMER_PERIOD
 
 config DEEPSLEEP_PERIOD_MS
     int "Deep sleep period (ms)"
