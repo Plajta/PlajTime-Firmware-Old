@@ -94,7 +94,7 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
         ESP_LOGI(TAG, "connection %s; status=%d",
                  event->connect.status == 0 ? "established" : "failed",
                  event->connect.status);
-        if (event->connect.status == 0) { // Conected
+        if (event->connect.status == 0) { // Connected
             CHECK_ERROR(ble_gap_conn_find(event->connect.conn_handle, &desc), "failed to find connection by handle");
             print_conn_desc(&desc);
             struct ble_gap_upd_params params = {

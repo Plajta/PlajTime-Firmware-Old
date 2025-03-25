@@ -7,8 +7,8 @@
 #define TS_INSTALLED CONFIG_TS_INSTALLED
 
 void pic_set_board_defaults();
-void meassure_battery();
-void pic_create_periodic_timer(esp_timer_cb_t battery_meassure_init);
+void measure_battery();
+void pic_create_periodic_timer(esp_timer_cb_t battery_measure_init);
 
 static uint16_t vbus;
 static int16_t ibus;

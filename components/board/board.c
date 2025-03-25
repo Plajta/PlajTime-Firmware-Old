@@ -49,7 +49,7 @@ void board_minimal_init_components(i2c_master_bus_handle_t i2c_bus_handle){
     display_minimal_init();
     ioe_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
-    pic_create_periodic_timer(&meassure_battery);
+    pic_create_periodic_timer(&measure_battery);
     touch_init(i2c_bus_handle);
 }
 
@@ -57,7 +57,7 @@ void board_full_init_components(i2c_master_bus_handle_t i2c_bus_handle){
     ioe_init(i2c_bus_handle);
     display_full_init();
     BQ2562x_init(i2c_bus_handle);
-    pic_create_periodic_timer(&meassure_battery);
+    pic_create_periodic_timer(&measure_battery);
     pic_set_board_defaults();
     touch_init(i2c_bus_handle);
 }
@@ -72,7 +72,7 @@ void board_init(void) {
             break;
         case ESP_SLEEP_WAKEUP_TIMER:
             BQ2562x_init(i2c_bus_handle);
-            meassure_battery(); // yeah, its bad, it must wait while data isn't done then check and sleep
+            measure_battery(); // yeah, its bad, it must wait while data isn't done then check and sleep
             esp_deep_sleep_start();
             break;
         default:
