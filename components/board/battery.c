@@ -16,7 +16,7 @@ void pic_set_board_defaults(){
     BQ2562x_setupADC_oneshot();
 }
 
-void meassure_battery(){
+void measure_battery(){
     vbus = BQ2562x_getVBUS();
     ibus = BQ2562x_getIBUS();
     vbat = BQ2562x_getVBAT();
@@ -58,10 +58,10 @@ void meassure_battery(){
     BQ2562x_setupADC_oneshot();
 }
 
-void pic_create_periodic_timer(esp_timer_cb_t battery_meassure_init){
+void pic_create_periodic_timer(esp_timer_cb_t battery_measure_init){
     const esp_timer_create_args_t battery_adc_timer_args = {
-        .callback = battery_meassure_init,
-        .name = "battery_meassure"
+        .callback = battery_measure_init,
+        .name = "battery_measure"
     };
     esp_timer_handle_t battery_adc_timer = NULL;
     ESP_ERROR_CHECK(esp_timer_create(&battery_adc_timer_args, &battery_adc_timer));

@@ -35,7 +35,7 @@ static int date_characteristic_access_cb(uint16_t conn_handle, uint16_t attr_han
                     .tv_sec = mktime(&timeinfo),
                     .tv_usec = SECONDS_FRACTIONS_TO_US(data[8])
                 };
-                ESP_LOGI(TAG, "Recived Time: Year: %i, Mon: %i, day: %i, Hour: %i, Min: %i, Sec: %i, WDay: %i, Usec: %li",
+                ESP_LOGI(TAG, "Received Time: Year: %i, Mon: %i, day: %i, Hour: %i, Min: %i, Sec: %i, WDay: %i, Usec: %li",
                     timeinfo.tm_year + 1900, timeinfo.tm_mon + 1, timeinfo.tm_wday, timeinfo.tm_hour, timeinfo.tm_min, timeinfo.tm_sec, timeinfo.tm_wday, tv.tv_usec);
                 settimeofday(&tv, NULL);
                 return rc;
