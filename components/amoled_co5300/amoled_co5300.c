@@ -1,4 +1,5 @@
 #include "amoled_co5300.h"
+#include "co5300_init.h"
 #include "co5300_registers.h"
 #include "display/lv_display.h"
 #include "driver/spi_master.h"
