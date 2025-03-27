@@ -49,7 +49,6 @@ bool touch_int_is_up(){
 }
 
 static void touch_task(void* arg){
-    if(touch_int_is_up()){
         touch_data_t touch_now = touch_get_data();
         if (!are_touches_same(last_touch, touch_now)){
             xSemaphoreTake(touch_mutex, portMAX_DELAY);
@@ -59,7 +58,6 @@ static void touch_task(void* arg){
             }
             xSemaphoreGive(touch_mutex);
         }
-    }
     vTaskDelete(NULL);
 }
 
