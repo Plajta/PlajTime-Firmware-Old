@@ -1,4 +1,5 @@
 #include "plajtime_board.h"
+#include "board_types.h"
 #include "button.h"
 #include "display/lv_display.h"
 #include "driver/gpio.h"
@@ -11,10 +12,7 @@
 #include "amoled_co5300.h"
 #include "peripherals.h"
 #include "battery.h"
-#include "board_button_types.h"
 #include "amoled_co5300.h"
-
-static button_callback_t btn_callback;
 
 static i2c_master_bus_handle_t i2c_bus_handle;
 
@@ -22,12 +20,11 @@ void ioe_gpio_set_direction(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }
 
-void board_minimal_init(){
-    init_nvs();
+void board_minimal_init(board_t *board){
     gpio_install_isr_service(0);
     board_init_i2c(&i2c_bus_handle);
     board_init_spi();
-    button_init(btn_callback);
+    button_init(board->button_callback);
 }
 
 void board_components_minimal_init(){
@@ -60,4 +57,15 @@ void setup_lvgl(void){
     lv_indev_t * indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(indev, touch_lvgl_cb);
+}
+
+void board_poweroff(){
+    BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
+}
+
+void board_sleep_all_components(){
+    display_sleep();
+}
+void board_wakeup_all_components(){
+    display_wakeup();
 }

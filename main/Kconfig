@@ -1,7 +1,62 @@
 menu "PlajTime Configuration"
-config BOARD_IDK
-    bool "Board IDK"
-    default false
+menu "Sleep Configuration"
+choice DEFAULT_SLEEP_TIMER_INTERVAL
+    prompt "Select Sleep Timer Interval"
+    default DEFAULT_SLEEP_30S
+
+config DEFAULT_SLEEP_OFF
+    bool "Disabled (-1)"
+
+config DEFAULT_SLEEP_5S
+    bool "5 seconds"
+
+config DEFAULT_SLEEP_10S
+    bool "10 seconds"
+
+config DEFAULT_SLEEP_15S
+    bool "15 seconds"
+
+config DEFAULT_SLEEP_30S
+    bool "30 seconds"
+    default y
+
+config DEFAULT_SLEEP_60S
+    bool "1 minute"
+
+config DEFAULT_SLEEP_300S
+    bool "5 minutes"
+
+config DEFAULT_SLEEP_900S
+    bool "15 minutes"
+
+endchoice
+config DEFAULT_SLEEP_INTERVAL_VALUE
+    int
+    default -1 if DEFAULT_SLEEP_OFF
+    default 5000 if DEFAULT_SLEEP_5S
+    default 10000 if DEFAULT_SLEEP_10S
+    default 15000 if DEFAULT_SLEEP_15S
+    default 30000 if DEFAULT_SLEEP_30S
+    default 60000 if DEFAULT_SLEEP_60S
+    default 300000 if DEFAULT_SLEEP_300S
+    default 900000 if DEFAULT_SLEEP_900S
+
+config SLEEP_PERIOD_MS
+    int "Sleep period (ms)"
+    range 1000 86400000
+    default 10000
     help
-        AHAHAHHAH
+        Defines the duration in milliseconds that the ESP32 remains in sleep
+        before waking up to perform tasks (e.g., sensor readings) and then going
+        back to sleep.
+
+        The valid range is **1000 ms (1 second) to 86400000 ms (24 hours)**.
+
+        - **Shorter periods** (e.g., 1000-5000 ms) allow frequent sensor updates but
+            consume more power.
+        - **Longer periods** (e.g., minutes to hours) reduce power consumption but
+            update sensors less frequently.
+
+        The default is **10000 ms (10 seconds)**, balancing power efficiency and responsiveness.
+endmenu
 endmenu

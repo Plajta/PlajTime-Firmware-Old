@@ -4,7 +4,7 @@
 #include "esp_log.h" // IWYU pragma: keep
 #include "peripherals.h"
 
-static const char* TAG = "Peripherals";
+// static const char* TAG = "Peripherals";
 
 esp_err_t board_init_spi(void) {
     spi_bus_config_t spi_bus_conf = {
