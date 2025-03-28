@@ -8,6 +8,11 @@ config BATTERY_ASK_PERIOD_MS
         This option sets the interval, in milliseconds, at which the system queries
         the battery status. A lower value results in more frequent updates but may
         increase power consumption. The default is 5000 ms (5 seconds).
+config BATTERY_DEBUG_LOGGING
+    bool "Enable Battery Debug Logging"
+    default y
+    help
+        Enable this option to log battery-related information for debugging purposes.
 config TS_INSTALLED
     bool "Enable Thermistor Sensing"
     default y
