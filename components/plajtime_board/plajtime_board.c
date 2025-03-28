@@ -1,0 +1,63 @@
+#include "plajtime_board.h"
+#include "button.h"
+#include "display/lv_display.h"
+#include "driver/gpio.h"
+#include "driver/i2c_types.h"
+#include "esp_log.h" // IWYU pragma: keep
+
+#include "ioe_tca6408a.h"
+#include "touch_chsc6x.h"
+#include "pic_bq2562x.h"
+#include "amoled_co5300.h"
+#include "peripherals.h"
+#include "battery.h"
+#include "board_button_types.h"
+#include "amoled_co5300.h"
+
+static button_callback_t btn_callback;
+
+static i2c_master_bus_handle_t i2c_bus_handle;
+
+void ioe_gpio_set_direction(){
+    ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
+}
+
+void board_minimal_init(){
+    init_nvs();
+    gpio_install_isr_service(0);
+    board_init_i2c(&i2c_bus_handle);
+    board_init_spi();
+    button_init(btn_callback);
+}
+
+void board_components_minimal_init(){
+    display_minimal_init();
+    ioe_init(i2c_bus_handle);
+    BQ2562x_init(i2c_bus_handle);
+    pic_create_periodic_timer(&measure_battery);
+    touch_init(i2c_bus_handle);
+}
+
+void board_components_full_init(){
+    ioe_init(i2c_bus_handle);
+    display_full_init();
+    BQ2562x_init(i2c_bus_handle);
+    pic_create_periodic_timer(&measure_battery);
+    pic_set_board_defaults();
+    touch_init(i2c_bus_handle);
+}
+
+void setup_lvgl(void){
+    static uint8_t buf1[LVGL_BUFFER];
+    static uint8_t buf2[LVGL_BUFFER];
+    // DISPLAY
+    lv_display_t * display = lv_display_create(466, 466);
+    lv_display_set_buffers(display, buf1, buf2, LVGL_BUFFER, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_antialiasing(display, false);
+    lv_display_set_flush_cb(display, display_flush_cb);
+    lv_display_add_event_cb(display, display_rounder_event_cb, LV_EVENT_INVALIDATE_AREA, NULL);
+    // TOUCH
+    lv_indev_t * indev = lv_indev_create();
+    lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(indev, touch_lvgl_cb);
+}

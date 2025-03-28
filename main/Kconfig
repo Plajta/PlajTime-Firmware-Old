@@ -1,0 +1,7 @@
+menu "PlajTime Configuration"
+config BOARD_IDK
+    bool "Board IDK"
+    default false
+    help
+        AHAHAHHAH
+endmenu

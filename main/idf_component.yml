@@ -4,7 +4,7 @@ dependencies:
     version: master
   idf:
     version: ">=4.1.0"
-  board:
-    path: "../components/board"
-  gui:
-    path: "../components/gui"
+  plajtime_board:
+    path: "../components/plajtime_board"
+  ble_module:
+    path: "../components/ble_module"
