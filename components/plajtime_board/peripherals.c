@@ -2,8 +2,6 @@
 #include "driver/i2c_master.h"
 #include "esp_err.h"
 #include "esp_log.h" // IWYU pragma: keep
-#include "nvs_flash.h"
-#include "utils_module.h"
 #include "peripherals.h"
 
 static const char* TAG = "Peripherals";
@@ -30,13 +28,4 @@ esp_err_t board_init_i2c(i2c_master_bus_handle_t* i2c_bus_handle) {
         .flags.enable_internal_pullup = true,
     };
     return i2c_new_master_bus(&i2c_bus_config, i2c_bus_handle);
-}
-
-esp_err_t init_nvs(){
-    esp_err_t ret = nvs_flash_init();
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        CHECK_ERROR(nvs_flash_erase(), "Failed to erase nvs");
-        ret = nvs_flash_init();
-    }
-    return ret;
 }

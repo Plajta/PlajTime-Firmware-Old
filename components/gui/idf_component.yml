@@ -1,6 +1,0 @@
-dependencies:
-  lvgl/lvgl:
-    git: https://github.com/lvgl/lvgl.git
-    version: master
-  idf:
-    version: ">=4.1.0"

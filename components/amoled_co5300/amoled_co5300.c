@@ -90,13 +90,6 @@ esp_err_t display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart,
 	return ESP_OK;
 }
 
-void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
-    size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;
-    display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
-    display_send_pixels(px_map, writesize);
-    lv_display_flush_ready(display);
-}
-
 esp_err_t display_sleep(void){
     CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SLEEP_IN, NULL, 0), "Failed to sleep display");
     return ESP_OK;
@@ -105,4 +98,19 @@ esp_err_t display_sleep(void){
 esp_err_t display_wakeup(void){
     CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0), "Failed to sleep display");
     return ESP_OK;
+}
+
+
+void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
+    size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;
+    display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
+    display_send_pixels(px_map, writesize);
+    lv_display_flush_ready(display);
+}
+
+void display_rounder_event_cb(lv_event_t * e)
+{
+    lv_area_t * a = lv_event_get_invalidated_area(e);
+    a->x1 = a->x1 & (~0x1); /* Ensure x1 is even */
+    a->x2 = a->x2 | 0x1;    /* Ensure x2 is odd */
 }
