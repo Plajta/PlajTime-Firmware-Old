@@ -35,6 +35,12 @@ void sleep_stop_timer(){
     }
 }
 
+void sleep_reset_timer(){
+    if (esp_timer_is_active(sleep_timer)){
+        esp_timer_restart(sleep_timer, sleep_handler.interval * 1000);
+    }
+}
+
 void sleep_set_defaults(){
 //TODO: Save defaults to flash and restore them on boot
     sleep_handler.deep = false; // TODO: Implement deep sleep

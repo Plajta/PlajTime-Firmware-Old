@@ -41,7 +41,8 @@ void init_nvs(void){
 
 void board_init(void) {
     board_t board = {
-        .button_callback = btn_callback
+        .button_callback = btn_callback,
+        .sleep_reset_timer = sleep_reset_timer,
     };
     sleep_conf_t sleep_conf = {
         .enter_components_sleep = board_sleep_all_components,

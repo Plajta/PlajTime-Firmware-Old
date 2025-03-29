@@ -22,4 +22,8 @@ void sleep_init(sleep_conf_t* conf);
 void enter_sleep();
 void exit_sleep();
 void sleep_set_defaults();
+void sleep_start_timer();
+void sleep_stop_timer();
+void sleep_reset_timer();
+
 #endif /* SLEEP_H */

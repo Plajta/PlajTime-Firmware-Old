@@ -15,6 +15,7 @@
 #include "amoled_co5300.h"
 
 static i2c_master_bus_handle_t i2c_bus_handle;
+static void(*sleep_reset_timer)(void);
 
 void ioe_gpio_set_direction(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
@@ -25,6 +26,8 @@ void board_minimal_init(board_t *board){
     board_init_i2c(&i2c_bus_handle);
     board_init_spi();
     button_init(board->button_callback);
+    sleep_reset_timer = board->sleep_reset_timer;
+
 }
 
 void board_components_minimal_init(){
@@ -33,6 +36,7 @@ void board_components_minimal_init(){
     BQ2562x_init(i2c_bus_handle);
     pic_create_periodic_timer(&measure_battery);
     touch_init(i2c_bus_handle);
+    touch_set_callback(sleep_reset_timer, NULL);
 }
 
 void board_components_full_init(){
@@ -42,6 +46,7 @@ void board_components_full_init(){
     pic_create_periodic_timer(&measure_battery);
     pic_set_board_defaults();
     touch_init(i2c_bus_handle);
+    touch_set_callback(sleep_reset_timer, NULL);
 }
 
 void setup_lvgl(void){

@@ -2,6 +2,7 @@
 #include "core/lv_obj.h"
 #include "gui.h"
 #include "widgets/label/lv_label.h"
+#include "widgets/slider/lv_slider.h"
 #include <sys/time.h>
 
 lv_obj_t* watchface_digital_init(void)
@@ -24,7 +25,8 @@ lv_obj_t* watchface_digital_init(void)
     // create label
     label_clock = lv_label_create(digital);
     label_date = lv_label_create(digital);
-
+    lv_obj_t * slider = lv_slider_create(digital);
+    lv_obj_align(slider, LV_ALIGN_CENTER, 0, 38);
     watchface_digital_update_time();
 
     lv_label_set_text_static(label_clock, time_string);
@@ -40,7 +42,6 @@ lv_obj_t* watchface_digital_init(void)
 
     digital_timer = lv_timer_create(watchface_digital_tick, 100, NULL);
     lv_obj_add_event_cb(digital, watchface_digital_remove_timer, LV_EVENT_DELETE, NULL);
-
     return digital;
 }
 
