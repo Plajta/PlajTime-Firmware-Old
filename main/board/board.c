@@ -13,17 +13,14 @@
 
 
 void btn_callback(int event){
-    static bool sleep = true;
     switch (event) {
         case BUTTON_STATE_CLICKED:
             ESP_LOGI("BUTTON", "Button clicked");
-            if (sleep){
+            if (!sleep_handler.active){
                 enter_sleep();
-                sleep = false;
             }
             else {
                 exit_sleep();
-                sleep = true;
             }
         break;
         case BUTTON_STATE_HOLD:

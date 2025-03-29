@@ -2,10 +2,38 @@
 #include "ble_module.h"
 #include "esp_sleep.h"
 #include "board.h"
+#include "esp_timer.h"
 #include "gui.h"
 
 sleep_t sleep_handler;
 static sleep_conf_t sleep_conf;
+static esp_timer_handle_t sleep_timer = NULL;
+
+
+void sleep_by_timer_cb(){
+    if (sleep_handler.duration < 0) return;
+    enter_sleep();
+}
+
+void create_sleep_timer(){
+        const esp_timer_create_args_t sleep_enter_timer_args = {
+            .callback = sleep_by_timer_cb,
+            .name = "Sleep timer"
+        };
+        esp_timer_create(&sleep_enter_timer_args, &sleep_timer);
+}
+
+void sleep_start_timer(){
+    if (sleep_handler.interval > 0){
+        esp_timer_start_once(sleep_timer, sleep_handler.interval * 1000);
+    }
+}
+
+void sleep_stop_timer(){
+    if (esp_timer_is_active(sleep_timer)){
+        esp_timer_stop(sleep_timer);
+    }
+}
 
 void sleep_set_defaults(){
 //TODO: Save defaults to flash and restore them on boot
@@ -13,11 +41,14 @@ void sleep_set_defaults(){
     sleep_handler.duration = CONFIG_DEFAULT_SLEEP_INTERVAL_VALUE;
     sleep_handler.interval = CONFIG_SLEEP_PERIOD_MS; // only in deep sleep
 }
+
 void sleep_init(sleep_conf_t* conf){
     sleep_conf = *conf;
     sleep_set_defaults();
     esp_deep_sleep_enable_gpio_wakeup(BIT(MAIN_BUTTON_GPIO), ESP_GPIO_WAKEUP_GPIO_HIGH);
     esp_sleep_enable_timer_wakeup(DEEPSLEEP_PERIOD_US);
+    create_sleep_timer();
+    sleep_start_timer();
 }
 
 void enter_sleep(){
@@ -27,6 +58,7 @@ void enter_sleep(){
         ble_sleep();
     }
     sleep_handler.active = true;
+    sleep_stop_timer();
 }
 
 void exit_sleep(){
@@ -36,4 +68,5 @@ void exit_sleep(){
         ble_wakeup();
     }
     sleep_handler.active = false;
+    sleep_start_timer();
 }
