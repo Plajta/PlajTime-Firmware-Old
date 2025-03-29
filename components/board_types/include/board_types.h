@@ -8,4 +8,15 @@ typedef struct {
     void (*sleep_reset_timer)(void);
 } board_t;
 
+typedef struct {
+    char* model_number;
+    char* serial_number;
+    char* firmware_revision;
+    char* hardware_revision;
+    char* software_revision;
+    char* manufacturer;
+} board_desc_t;
+
+extern const board_desc_t board_desc;
+
 #endif

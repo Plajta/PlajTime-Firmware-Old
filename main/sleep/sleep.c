@@ -1,9 +1,12 @@
 #include "sleep.h"
 #include "ble_module.h"
+#include "esp_log.h"
 #include "esp_sleep.h"
 #include "board.h"
 #include "esp_timer.h"
 #include "gui.h"
+
+static const char* TAG = "Sleep";
 
 sleep_t sleep_handler;
 static sleep_conf_t sleep_conf;
@@ -65,6 +68,7 @@ void enter_sleep(){
     }
     sleep_handler.active = true;
     sleep_stop_timer();
+    ESP_LOGI(TAG, "Enter sleep with duration: %i, deepsleep: %s", sleep_handler.duration, sleep_handler.deep ? "yes" : "no");
 }
 
 void exit_sleep(){
@@ -75,4 +79,5 @@ void exit_sleep(){
     }
     sleep_handler.active = false;
     sleep_start_timer();
+    ESP_LOGI(TAG, "Exit sleep");
 }

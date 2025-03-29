@@ -17,6 +17,15 @@
 static i2c_master_bus_handle_t i2c_bus_handle;
 static void(*sleep_reset_timer)(void);
 
+const board_desc_t board_desc = {
+    .model_number = "Plajtime v0.2",
+    .serial_number = "PLJTM-3579-1964",
+    .firmware_revision = "alpha-v0.1",
+    .hardware_revision = "plajtime-board-rev-0.2",
+    .software_revision = "alpha-v0.0.1",
+    .manufacturer = "Plajta Corp."
+};
+
 void ioe_gpio_set_direction(){
     ioe_set_reg_pin(ioe_reg_direction, 1, ioe_dir_output); //Set IOE pin 1 as output
 }

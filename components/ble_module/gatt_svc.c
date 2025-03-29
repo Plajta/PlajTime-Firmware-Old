@@ -2,24 +2,87 @@
 #include "services/gatt/ble_svc_gatt.h"
 #include "utils_module.h"
 #include "gatt_svc.h"
+#include <stdint.h>
 #include <sys/time.h>
 #include "host/ble_gatt.h"
+#include "ble_types.h"
+
+#include "board_types.h"
 
 static const char* TAG = "BLE-GATT";
 
-static const ble_uuid16_t settings_service_uuid = BLE_UUID16_INIT(0x1805);
-static uint16_t date_characteristic_handle;
-static const ble_uuid16_t date_characteristic_uuid = BLE_UUID16_INIT(0x2A2B);
+ble_batt_t ble_batt;
 
-static int date_characteristic_access_cb(uint16_t conn_handle, uint16_t attr_handle,
-                                      struct ble_gatt_access_ctxt *ctxt, void *arg) {
+// Service UUIDs
+static const ble_uuid16_t device_info_service_uuid = BLE_UUID16_INIT(0x180A);
+static const ble_uuid16_t date_service_uuid = BLE_UUID16_INIT(0x1805);
+static const ble_uuid16_t alert_notifications_service_uuid = BLE_UUID16_INIT(0x1811);
+static const ble_uuid16_t battery_service_uuid = BLE_UUID16_INIT(0x180F);
+// Characteristic UUIDs
+static const ble_uuid16_t model_number_uuid = BLE_UUID16_INIT(0x2A24);
+static const ble_uuid16_t serial_number_uuid = BLE_UUID16_INIT(0x2A25);
+static const ble_uuid16_t firmware_revision_uuid = BLE_UUID16_INIT(0x2A26);
+static const ble_uuid16_t hardware_revision_uuid = BLE_UUID16_INIT(0x2A27);
+static const ble_uuid16_t software_revision_uuid = BLE_UUID16_INIT(0x2A28);
+static const ble_uuid16_t manufacturer_uuid = BLE_UUID16_INIT(0x2A29);
+static const ble_uuid16_t date_characteristic_uuid = BLE_UUID16_INIT(0x2A2B);
+static const ble_uuid16_t alert_notify_control_point_uuid = BLE_UUID16_INIT(0x2A44);
+static const ble_uuid16_t new_alert_uuid = BLE_UUID16_INIT(0x2A46);
+static const ble_uuid16_t battery_level_uuid = BLE_UUID16_INIT(0x2A19);
+// Characteristic handles
+static uint16_t model_number_handle;
+static uint16_t serial_number_handle;
+static uint16_t firmware_revision_handle;
+static uint16_t hardware_revision_handle;
+static uint16_t software_revision_handle;
+static uint16_t manufacturer_handle;
+static uint16_t date_characteristic_handle;
+static uint16_t alert_control_point_handle;
+static uint16_t new_alert_handle;
+static uint16_t battery_level_handle;
+
+int device_info_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
+    //TODO: don't hardcode this values
+
+
+    if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
+        if (attr_handle == model_number_handle) {
+            os_mbuf_append(ctxt->om, board_desc.model_number, strlen(board_desc.model_number));
+            ESP_LOGI(TAG, "Read model number value");
+            return 0;
+        }
+        if (attr_handle == serial_number_handle) {
+            os_mbuf_append(ctxt->om, board_desc.serial_number, strlen(board_desc.serial_number));
+            ESP_LOGI(TAG, "Read serial number value");
+            return 0;
+        }
+        if (attr_handle == firmware_revision_handle) {
+            os_mbuf_append(ctxt->om, board_desc.firmware_revision, strlen(board_desc.firmware_revision));
+            ESP_LOGI(TAG, "Read firmware revision value");
+            return 0;
+        }
+        if (attr_handle == hardware_revision_handle) {
+            os_mbuf_append(ctxt->om, board_desc.hardware_revision, strlen(board_desc.hardware_revision));
+            ESP_LOGI(TAG, "Read hardware revision value");
+            return 0;
+        }
+        if (attr_handle == software_revision_handle) {
+            os_mbuf_append(ctxt->om, board_desc.software_revision, strlen(board_desc.software_revision));
+            ESP_LOGI(TAG, "Read software revision value");
+            return 0;
+        }
+        if (attr_handle == manufacturer_handle) {
+            os_mbuf_append(ctxt->om, board_desc.manufacturer, strlen(board_desc.manufacturer));
+            ESP_LOGI(TAG, "Read manufacturer value");
+            return 0;
+        }
+    }
+    return BLE_HS_EINVAL;
+}
+
+static int date_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
     int rc = 0;
     if (ctxt->op == BLE_GATT_ACCESS_OP_WRITE_CHR) {
-        if (conn_handle != BLE_HS_CONN_HANDLE_NONE) {
-            ESP_LOGI(TAG, "characteristic write; conn_handle=%d attr_handle=%d", conn_handle, attr_handle);
-        } else {
-            ESP_LOGI(TAG, "characteristic write by nimble stack; attr_handle=%d", attr_handle);
-        }
         if (attr_handle == date_characteristic_handle) {
             if (ctxt->om->om_len == 10) {
                 uint8_t *data = ctxt->om->om_data;
@@ -46,16 +109,123 @@ static int date_characteristic_access_cb(uint16_t conn_handle, uint16_t attr_han
     return -1;
 }
 
+static int notification_alert_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
+    int rc = 0;
+    if (ctxt->op == BLE_GATT_ACCESS_OP_WRITE_CHR) {
+        if (attr_handle == alert_control_point_handle) {
+            uint8_t *data = ctxt->om->om_data;
+            uint16_t len = ctxt->om->om_len;
+            if (len > 1) {
+                ESP_LOGI(TAG, "Received Control Point Command: 0x%02X", data[0]);
+                ESP_LOGI(TAG, "Received Control Point Category: 0x%02X", data[1]);
+            } else {
+                ESP_LOGE(TAG, "Received empty control point write");
+                rc = -1;
+            }
+            return rc;
+        }
+        if (attr_handle == new_alert_handle) {
+            uint8_t *data = ctxt->om->om_data;
+            uint16_t len = ctxt->om->om_len;
+            ESP_LOGI(TAG, "Received new alert length: %d", len);
+            if (len > 1) {
+                ESP_LOGI(TAG, "Received alert: 0x%02X", data[0]);
+                ESP_LOGI(TAG, "Received alert: 0x%02X", data[1]);
+                ESP_LOGI(TAG, "DATA:");
+                for (int i = 2; i < len; i++) {
+                    printf("%c", (char)data[i]);
+                }
+                printf("\n");
+            } else {
+                ESP_LOGE(TAG, "Received empty alert write");
+                rc = -1;
+            }
+            return rc;
+        }
+    }
+
+    ESP_LOGE(TAG, "Invalid operation or attribute handle");
+    return -1;
+}
+
+static int battery_level_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg){
+    if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
+        if (attr_handle == battery_level_handle) {
+            uint8_t battery_level[1] = {ble_batt.percentage};
+            os_mbuf_append(ctxt->om, &battery_level, sizeof(battery_level));
+            ESP_LOGI(TAG, "Read model number value");
+            return 0;
+        }
+    }
+    return BLE_HS_EINVAL;
+}
+
 static const struct ble_gatt_svc_def gatt_service_table[] = {
     {.type = BLE_GATT_SVC_TYPE_PRIMARY,
-     .uuid = &settings_service_uuid.u,
+     .uuid = &device_info_service_uuid.u,
+     .characteristics =
+        (struct ble_gatt_chr_def[]){
+            {.uuid = &model_number_uuid.u,
+                .access_cb = device_info_access_cb,
+                .flags = BLE_GATT_CHR_F_READ,
+                .val_handle = &model_number_handle},
+            {.uuid = &serial_number_uuid.u,
+                .access_cb = device_info_access_cb,
+                .flags = BLE_GATT_CHR_F_READ,
+                .val_handle = &serial_number_handle},
+            {.uuid = &firmware_revision_uuid.u,
+                .access_cb = device_info_access_cb,
+                .flags = BLE_GATT_CHR_F_READ,
+                .val_handle = &firmware_revision_handle},
+            {.uuid = &hardware_revision_uuid.u,
+                .access_cb = device_info_access_cb,
+                .flags = BLE_GATT_CHR_F_READ,
+                .val_handle = &hardware_revision_handle},
+            {.uuid = &software_revision_uuid.u,
+                .access_cb = device_info_access_cb,
+                .flags = BLE_GATT_CHR_F_READ,
+                .val_handle = &software_revision_handle},
+            {.uuid = &manufacturer_uuid.u,
+                .access_cb = device_info_access_cb,
+                .flags = BLE_GATT_CHR_F_READ,
+                .val_handle = &manufacturer_handle},
+            {0}},
+    },
+    {.type = BLE_GATT_SVC_TYPE_PRIMARY,
+     .uuid = &date_service_uuid.u,
      .characteristics =
         (struct ble_gatt_chr_def[]){
             {.uuid = &date_characteristic_uuid.u,
-                .access_cb = date_characteristic_access_cb,
+                .access_cb = date_access_cb,
                 .flags = BLE_GATT_CHR_F_WRITE,
                 .val_handle = &date_characteristic_handle},
             {0}},
+    },
+    {.type = BLE_GATT_SVC_TYPE_PRIMARY,
+     .uuid = &alert_notifications_service_uuid.u,
+     .characteristics =
+        (struct ble_gatt_chr_def[]){
+            {.uuid = &alert_notify_control_point_uuid.u,
+                .access_cb = notification_alert_access_cb,
+                .flags = BLE_GATT_CHR_F_WRITE,
+                .val_handle = &alert_control_point_handle},
+            {.uuid = &new_alert_uuid.u,
+                .access_cb = notification_alert_access_cb,
+                .flags = BLE_GATT_CHR_F_WRITE,
+                .val_handle = &new_alert_handle},
+            {0}
+        },
+    },
+    {.type = BLE_GATT_SVC_TYPE_PRIMARY,
+     .uuid = &battery_service_uuid.u,
+     .characteristics =
+        (struct ble_gatt_chr_def[]){
+            {.uuid = &battery_level_uuid.u,
+                .access_cb = battery_level_access_cb,
+                .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
+                .val_handle = &battery_level_handle},
+            {0}
+        },
     },
     {
         0, /* No more services. */
