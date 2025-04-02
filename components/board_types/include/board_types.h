@@ -6,6 +6,7 @@
 typedef struct {
     button_callback_t button_callback;
     void (*sleep_reset_timer)(void);
+    void (*battery_state_callback)(void* battery_state, void* supply_state);
 } board_t;
 
 typedef struct {

@@ -29,6 +29,12 @@ void btn_callback(int event){
         break;
     }
 }
+
+void battery_state_callback(void* battery_state, void* supply_state){
+    ESP_LOGI("BATTERY", "Battery voltage: %i", ((battery_state_t*)battery_state)->voltage);
+    ESP_LOGI("BATTERY", "Supply voltage: %i", ((supply_state_t*)supply_state)->voltage);
+}
+
 void init_nvs(void){
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -43,6 +49,7 @@ void board_init(void) {
     board_t board = {
         .button_callback = btn_callback,
         .sleep_reset_timer = sleep_reset_timer,
+        .battery_state_callback = battery_state_callback,
     };
     sleep_conf_t sleep_conf = {
         .enter_components_sleep = board_sleep_all_components,

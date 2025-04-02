@@ -16,6 +16,7 @@
 
 static i2c_master_bus_handle_t i2c_bus_handle;
 static void(*sleep_reset_timer)(void);
+static void(*battery_state_callback)(void*, void*);
 
 const board_desc_t board_desc = {
     .model_number = "Plajtime v0.2",
@@ -36,6 +37,7 @@ void board_minimal_init(board_t *board){
     board_init_spi();
     button_init(board->button_callback);
     sleep_reset_timer = board->sleep_reset_timer;
+    battery_state_callback = board->battery_state_callback;
 
 }
 
@@ -43,7 +45,7 @@ void board_components_minimal_init(){
     display_minimal_init();
     ioe_init(i2c_bus_handle);
     BQ2562x_init(i2c_bus_handle);
-    pic_create_periodic_timer(&measure_battery);
+    pic_create_periodic_timer(&measure_battery, battery_state_callback);
     touch_init(i2c_bus_handle);
     touch_set_callback(sleep_reset_timer, NULL);
 }
@@ -52,7 +54,7 @@ void board_components_full_init(){
     ioe_init(i2c_bus_handle);
     display_full_init();
     BQ2562x_init(i2c_bus_handle);
-    pic_create_periodic_timer(&measure_battery);
+    pic_create_periodic_timer(&measure_battery, battery_state_callback);
     pic_set_board_defaults();
     touch_init(i2c_bus_handle);
     touch_set_callback(sleep_reset_timer, NULL);
