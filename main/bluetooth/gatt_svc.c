@@ -1,4 +1,3 @@
-#include "board_battery_types.h"
 #include "esp_check.h"
 #include "host/ble_hs.h"
 #include "services/gatt/ble_svc_gatt.h"
@@ -7,6 +6,7 @@
 #include <sys/time.h>
 #include "host/ble_gatt.h"
 
+#include "board_battery_types.h"
 #include "board_types.h"
 #include "board.h"
 static const char* TAG = "BLE-GATT";

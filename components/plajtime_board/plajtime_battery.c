@@ -1,5 +1,6 @@
 #include "plajtime_battery.h"
 #include "board_battery_types.h"
+#include "esp_err.h"
 #include "esp_log.h"
 #include "pic_bq2562x.h"
 #include "esp_timer.h"
@@ -17,8 +18,9 @@ void pic_set_board_defaults(){
 }
 
 void get_battery_state(battery_state_t* state){
-    state->percent = BQ2562x_getVBAT() * 10; // haha funny
-    state->voltage = BQ2562x_getVBAT();
+    int voltage = BQ2562x_getVBAT();
+    state->voltage = voltage;
+    state->percent = (voltage - 3300) * 100 / (4200 - 3300); // haha funny
     state->current = BQ2562x_getIBAT();
     state->fault_status = BQ2562x_getFaultStatus();
     state->ts_enabled = BQ2562x_getTSEnabled();
