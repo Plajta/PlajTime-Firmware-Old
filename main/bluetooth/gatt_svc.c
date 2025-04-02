@@ -1,17 +1,15 @@
+#include "board_battery_types.h"
+#include "esp_check.h"
 #include "host/ble_hs.h"
 #include "services/gatt/ble_svc_gatt.h"
-#include "utils_module.h"
 #include "gatt_svc.h"
 #include <stdint.h>
 #include <sys/time.h>
 #include "host/ble_gatt.h"
-#include "ble_types.h"
 
 #include "board_types.h"
-
+#include "board.h"
 static const char* TAG = "BLE-GATT";
-
-ble_batt_t ble_batt;
 
 // Service UUIDs
 static const ble_uuid16_t device_info_service_uuid = BLE_UUID16_INIT(0x180A);
@@ -151,7 +149,9 @@ static int notification_alert_access_cb(uint16_t conn_handle, uint16_t attr_hand
 static int battery_level_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg){
     if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
         if (attr_handle == battery_level_handle) {
-            uint8_t battery_level[1] = {ble_batt.percentage};
+            battery_state_t battery_state;
+            get_battery_state(&battery_state);
+            uint8_t battery_level[1] = {battery_state.percent};
             os_mbuf_append(ctxt->om, &battery_level, sizeof(battery_level));
             ESP_LOGI(TAG, "Read model number value");
             return 0;
@@ -232,9 +232,17 @@ static const struct ble_gatt_svc_def gatt_service_table[] = {
     },
 };
 
-int gatt_svc_init(void) {
+esp_err_t gatt_svc_init(void) {
     ble_svc_gatt_init();
-    CHECK_ERROR(ble_gatts_count_cfg(gatt_service_table), "Failed to adjust host configuration")
-    CHECK_ERROR(ble_gatts_add_svcs(gatt_service_table), "Failed to queue service definitions")
+    ESP_RETURN_ON_ERROR(
+        ble_gatts_count_cfg(gatt_service_table),
+        TAG,
+        "Failed to adjust host configuration"
+    );
+    ESP_RETURN_ON_ERROR(
+        ble_gatts_add_svcs(gatt_service_table),
+        TAG,
+        "Failed to queue service definitions"
+    );
     return ESP_OK;
 }

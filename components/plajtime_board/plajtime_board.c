@@ -11,7 +11,7 @@
 #include "pic_bq2562x.h"
 #include "amoled_co5300.h"
 #include "peripherals.h"
-#include "battery.h"
+#include "plajtime_battery.h"
 #include "amoled_co5300.h"
 
 static i2c_master_bus_handle_t i2c_bus_handle;

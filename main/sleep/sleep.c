@@ -1,5 +1,5 @@
 #include "sleep.h"
-#include "ble_module.h"
+#include "bluetooth.h"
 #include "esp_log.h"
 #include "esp_sleep.h"
 #include "board.h"

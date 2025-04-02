@@ -1,13 +1,11 @@
 #include "board.h"
 #include <stdint.h>
-#include "ble_types.h"
 #include "board_types.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "esp_sleep.h"
 
-#include "ble_module.h"
-#include "ble_types.h"
+#include "bluetooth.h"
 #include "board.h"
 #include "board_button_types.h"
 #include "plajtime_board.h"
@@ -50,7 +48,6 @@ void board_init(void) {
         .enter_components_sleep = board_sleep_all_components,
         .exit_components_sleep = board_wakeup_all_components,
     };
-    ble_batt.percentage = 69;
     setup_lvgl();
     board_minimal_init(&board);
     sleep_init(&sleep_conf);

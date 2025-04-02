@@ -6,5 +6,3 @@ dependencies:
     version: ">=4.1.0"
   plajtime_board:
     path: "../components/plajtime_board"
-  ble_module:
-    path: "../components/ble_module"

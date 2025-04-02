@@ -1,10 +1,10 @@
 #include "gap.h"
+#include "bluetooth.h"
 #include "esp_err.h"
-#include "ble_module.h"
+#include "esp_check.h"
 #include "host/util/util.h"
 #include "services/gap/ble_svc_gap.h"
 #include "host/ble_gap.h"
-#include "utils_module.h"
 #include <stdint.h>
 
 static const char* TAG = "BLE-GAP";
@@ -61,7 +61,7 @@ static esp_err_t start_advertising(void) {
         .le_role = BLE_GAP_LE_ROLE_PERIPHERAL,
         .le_role_is_present = 1,
     };
-    CHECK_ERROR(ble_gap_adv_set_fields(&adv_fields), "failed to set advertising data")
+    ESP_RETURN_ON_ERROR(ble_gap_adv_set_fields(&adv_fields), TAG, "failed to set advertising data");
     struct ble_hs_adv_fields rsp_fields = {
         .device_addr = addr_val,
         .device_addr_type = own_addr_type,
@@ -71,15 +71,16 @@ static esp_err_t start_advertising(void) {
         .adv_itvl = BLE_GAP_ADV_ITVL_MS(500),
         .adv_itvl_is_present = 1,
     };
-    CHECK_ERROR(ble_gap_adv_rsp_set_fields(&rsp_fields), "failed to set scan response data");
+    ESP_RETURN_ON_ERROR(ble_gap_adv_rsp_set_fields(&rsp_fields), TAG, "failed to set scan response data");
     struct ble_gap_adv_params adv_params = {
         .conn_mode = BLE_GAP_CONN_MODE_UND,
         .disc_mode = BLE_GAP_DISC_MODE_GEN,
         .itvl_min = BLE_GAP_ADV_ITVL_MS(500),
         .itvl_max = BLE_GAP_ADV_ITVL_MS(510),
     };
-    CHECK_ERROR(
+    ESP_RETURN_ON_ERROR(
         ble_gap_adv_start(own_addr_type, NULL, BLE_HS_FOREVER, &adv_params, gap_event_handler, NULL),
+        TAG,
         "failed to start advertising"
     );
     ESP_LOGI(TAG, "advertising started!");
@@ -95,7 +96,11 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
                  event->connect.status == 0 ? "established" : "failed",
                  event->connect.status);
         if (event->connect.status == 0) { // Connected
-            CHECK_ERROR(ble_gap_conn_find(event->connect.conn_handle, &desc), "failed to find connection by handle");
+            ESP_RETURN_ON_ERROR(
+                ble_gap_conn_find(event->connect.conn_handle, &desc),
+                TAG,
+                "failed to find connection by handle"
+            );
             print_conn_desc(&desc);
             struct ble_gap_upd_params params = {
                 .itvl_min = desc.conn_itvl,
@@ -103,7 +108,10 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
                 .latency = 3,
                 .supervision_timeout = desc.supervision_timeout
             };
-            CHECK_ERROR(ble_gap_update_params(event->connect.conn_handle, &params), "failed to update connection parameters");
+            ESP_RETURN_ON_ERROR(ble_gap_update_params(event->connect.conn_handle, &params),
+                TAG,
+                "failed to update connection parameters"
+            );
         }
         else { // Not Connected
             start_advertising();
@@ -135,9 +143,7 @@ void adv_init(void) {
 }
 
 esp_err_t gap_init(void) {
-    esp_err_t ret = 0;
     ble_svc_gap_init();
-    ret = ble_svc_gap_device_name_set(DEVICE_NAME);
-    CHECK_ERROR(ret, "failed to set device name");
-    return ret;
+    ESP_RETURN_ON_ERROR(ble_svc_gap_device_name_set(DEVICE_NAME), TAG, "failed to set device name");
+    return ESP_OK;
 }

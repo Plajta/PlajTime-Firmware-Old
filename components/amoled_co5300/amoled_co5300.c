@@ -13,7 +13,6 @@
 #include <time.h>
 #include "amoled_co5300.h"
 #include "ioe_tca6408a.h"
-#include "utils_module.h"
 
 static const char *TAG = "CO5300";
 
@@ -52,7 +51,7 @@ esp_err_t display_send_spi(uint8_t cmd, uint8_t addr, uint8_t* data, size_t data
         .tx_buffer = data,
         .length = (data != NULL ? data_len * 8 : 0),
     };
-    return spi_device_polling_transmit(spi_lcd_handle, &t);;
+    return spi_device_polling_transmit(spi_lcd_handle, &t);
 }
 
 esp_err_t display_send_pixels(uint8_t* data, size_t data_len) {
@@ -63,7 +62,7 @@ esp_err_t display_send_pixels(uint8_t* data, size_t data_len) {
         .length = (data != NULL ? data_len * 8 : 0),
         .flags = SPI_TRANS_MODE_QIO,
     };
-    CHECK_ERROR(spi_device_queue_trans(spi_lcd_handle, &t, portMAX_DELAY), "Failed to send pixels");
+    ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_queue_trans(spi_lcd_handle, &t, portMAX_DELAY));
     return ESP_OK;
 }
 
@@ -72,7 +71,7 @@ esp_err_t display_minimal_init(void) {
 }
 
 esp_err_t display_full_init(void) {
-    CHECK_ERROR(display_minimal_init(), "Failed to minimal init display");
+    ESP_ERROR_CHECK(display_minimal_init());
     display_hw_reset();
     INIT_CMDS(display_send_spi);
     ESP_LOGI(TAG, "Init done!");
@@ -85,18 +84,18 @@ esp_err_t display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart,
 	Xend=Xend+0x06;
 	uint8_t column_data[] = {Xstart>>8, Xstart&0xff, Xend>>8, Xend&0xff};
 	uint8_t row_data[] = {Ystart>>8, Ystart&0xff, Yend>>8, Yend&0xff};
-	CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SET_COLUMN_START, column_data, 4), "Failed to set column draw zone");
-	CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SET_ROW_START, row_data, 4), "Failed to set row draw zone");
+	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_COLUMN_START, column_data, 4));
+	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_ROW_START, row_data, 4));
 	return ESP_OK;
 }
 
 esp_err_t display_sleep(void){
-    CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SLEEP_IN, NULL, 0), "Failed to sleep display");
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SLEEP_IN, NULL, 0));
     return ESP_OK;
 }
 
 esp_err_t display_wakeup(void){
-    CHECK_ERROR(display_send_spi(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0), "Failed to sleep display");
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0));
     return ESP_OK;
 }
 

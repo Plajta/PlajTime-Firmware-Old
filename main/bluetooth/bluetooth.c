@@ -1,11 +1,10 @@
-#include "ble_module.h"
+#include "bluetooth.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include "host/ble_hs.h"
 #include "nimble/nimble_port.h"
-#include "utils_module.h"
 #include "gap.h"
 #include "gatt_svc.h"
 
@@ -23,18 +22,18 @@ static void nimble_host_task(void *param) {
 }
 
 esp_err_t ble_init(void) {
-    CHECK_ERROR(nimble_port_init(), "failed to initialize nimble stack");
-    CHECK_ERROR(gap_init(), "failed to initialize nimble stack");
-    CHECK_ERROR(gatt_svc_init(), "failed to initialize GATT server");
+    ESP_ERROR_CHECK_WITHOUT_ABORT(nimble_port_init());
+    ESP_ERROR_CHECK_WITHOUT_ABORT(gap_init());
+    ESP_ERROR_CHECK_WITHOUT_ABORT(gatt_svc_init());
     set_nible_config();
     xTaskCreate(nimble_host_task, "NimBLE Host", 4*1024, NULL, 5, NULL);
     return ESP_OK;
 }
 
 esp_err_t ble_sleep(void){
-    CHECK_ERROR(ble_gap_adv_stop(), "failed to stop advertising")
-    CHECK_ERROR(nimble_port_stop(), "failed to stop NimBLE");
-    CHECK_ERROR(nimble_port_deinit(), "failed to deinit NimBLE");
+    ESP_ERROR_CHECK_WITHOUT_ABORT(ble_gap_adv_stop());
+    ESP_ERROR_CHECK_WITHOUT_ABORT(nimble_port_stop());
+    ESP_ERROR_CHECK_WITHOUT_ABORT(nimble_port_deinit());
     return ESP_OK;
 }
 

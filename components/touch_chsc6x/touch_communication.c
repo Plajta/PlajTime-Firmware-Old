@@ -1,7 +1,6 @@
 #include "touch_communication.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
-#include "esp_log.h"
 #include "touch_chsc6x.h"
 #include "touch_math.h"
 #include "touch_types.h"

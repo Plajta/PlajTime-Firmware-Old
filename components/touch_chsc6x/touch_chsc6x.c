@@ -8,10 +8,7 @@
 #include "freertos/task.h"
 #include "touch_communication.h"
 #include "touch_math.h"
-#include "utils_module.h"
 #include <stdint.h>
-
-static const char* TAG = "Touch";
 
 static void (*touch_callback)(void *) = NULL;
 static void* touch_callback_args = NULL;
@@ -40,9 +37,9 @@ static void IRAM_ATTR touch_isr_handler(void* arg){
 }
 
 esp_err_t touch_init_gpio_int(){
-    CHECK_ERROR(touch_conf_gpio(), "Failed to configure touch gpio");
-    CHECK_ERROR(gpio_set_intr_type(TOUCH_INT_GPIO, GPIO_INTR_ANYEDGE), "Failed to set touch gpio intr type");
-    CHECK_ERROR(gpio_isr_handler_add(TOUCH_INT_GPIO, touch_isr_handler, 0), "Failed to add touch isr handler");
+    ESP_ERROR_CHECK(touch_conf_gpio());
+    ESP_ERROR_CHECK(gpio_set_intr_type(TOUCH_INT_GPIO, GPIO_INTR_ANYEDGE));
+    ESP_ERROR_CHECK(gpio_isr_handler_add(TOUCH_INT_GPIO, touch_isr_handler, 0));
     return ESP_OK;
 }
 
@@ -53,8 +50,8 @@ void create_queues(){
 
 esp_err_t touch_init(i2c_master_bus_handle_t bus_handle) {
     create_queues();
-    CHECK_ERROR(init_i2c_dev(bus_handle), "Failed to init touch i2c device");
-    CHECK_ERROR(touch_init_gpio_int(), "Failed to init touch gpio int");
+    ESP_ERROR_CHECK(init_i2c_dev(bus_handle));
+    ESP_ERROR_CHECK(touch_init_gpio_int());
     xTaskCreate(touch_task, "touch_task", TOUCH_TASK_STACK_SIZE, NULL, 10, NULL);
     return ESP_OK;
 }
