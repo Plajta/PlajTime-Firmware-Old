@@ -10,6 +10,7 @@ static const char* TAG = "Battery";
 
 void pic_set_board_defaults(){
     bat_dead = false;
+    BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_NORMAL);
     BQ2562x_setChargeCurrentLimit(160);
     BQ2562x_setIbatPk(BQ2562x_IBATPk_Limit1_5A);
     BQ2562x_setTopOff(BQ2562x_Timer17Min);
@@ -58,7 +59,9 @@ void measure_battery(void* cb){
         BQ2562x_enableTS(TS_INSTALLED);  // TODO: Actually fix this, instead of bruteforcing it...
     }
 
-    if ((supply_state.charge_status == BQ2562X_CHARGE_STAT_TERMINATED) && (vbus < 4000) && (vbat < 3200)) {
+    if ((supply_state.charge_status == BQ2562X_CHARGE_STAT_TERMINATED) &&
+        (supply_state.voltage < 4000) &&
+        (battery_state.voltage < 3200)) {
         if (bat_dead) {
             ESP_LOGI(TAG, "U FUCKER!!! U KILLED ME BY LETTING ME DISCHARGE TOO MUCH!!!");
             BQ2562x_setBATFETControl(BQ2562X_BATFET_CTRL_SHUTDOWN);
