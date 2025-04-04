@@ -32,7 +32,9 @@ void btn_callback(int event){
 
 void battery_state_callback(void* battery_state, void* supply_state){
     ESP_LOGI("BATTERY", "Battery voltage: %i", ((battery_state_t*)battery_state)->voltage);
+    ESP_LOGI("BATTERY", "Battery current: %i", ((battery_state_t*)battery_state)->current);
     ESP_LOGI("BATTERY", "Supply voltage: %i", ((supply_state_t*)supply_state)->voltage);
+    ESP_LOGI("BATTERY", "Supply current: %i", ((supply_state_t*)supply_state)->current);
     ble_update_battery_level(&((battery_state_t*)battery_state)->percent);
 }
 

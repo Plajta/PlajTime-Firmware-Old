@@ -19,5 +19,7 @@ esp_err_t touch_init(i2c_master_bus_handle_t bus_handle);
 void touch_set_callback(void (*cb)(), void* args);
 touch_data_t touch_get_data(void);
 void touch_lvgl_cb (lv_indev_t * indev, lv_indev_data_t * data);
+void touch_sleep(void);
+void touch_wakeup(void);
 
 #endif // TOUCH_CHSC6X_H

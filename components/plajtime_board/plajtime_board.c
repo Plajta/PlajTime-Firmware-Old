@@ -81,7 +81,9 @@ void board_poweroff(){
 
 void board_sleep_all_components(){
     display_sleep();
+    touch_sleep();
 }
 void board_wakeup_all_components(){
     display_wakeup();
+    touch_wakeup();
 }

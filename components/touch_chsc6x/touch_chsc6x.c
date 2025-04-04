@@ -1,5 +1,6 @@
 #include "touch_chsc6x.h"
 #include "driver/gpio.h"
+#include "esp_err.h"
 #include "esp_log.h" // IWYU pragma: keep
 #include "hal/gpio_types.h"
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
@@ -14,6 +15,7 @@ static void (*touch_callback)(void *) = NULL;
 static void* touch_callback_args = NULL;
 static QueueHandle_t irq_queue_handle = NULL;
 static QueueHandle_t touch_lvgl_queue_handle = NULL;
+static TaskHandle_t touch_task_handle = NULL;
 
 static void touch_task(void* arg){
     touch_data_t last_touch = {0,0,0};
@@ -25,6 +27,9 @@ static void touch_task(void* arg){
                     touch_callback(touch_callback_args);
                 }
                 xQueueSendToBack(touch_lvgl_queue_handle, &touch_now, 0);
+
+                //ESP_LOGI("Touch", "x %i y %i touch %i", touch_now.x, touch_now.y, touch_now.pressed); /*In future must be deleted*/
+
                 last_touch = touch_now;
             }
         }
@@ -52,7 +57,7 @@ esp_err_t touch_init(i2c_master_bus_handle_t bus_handle) {
     create_queues();
     ESP_ERROR_CHECK(init_i2c_dev(bus_handle));
     ESP_ERROR_CHECK(touch_init_gpio_int());
-    xTaskCreate(touch_task, "touch_task", TOUCH_TASK_STACK_SIZE, NULL, 10, NULL);
+    xTaskCreate(touch_task, "touch_task", TOUCH_TASK_STACK_SIZE, NULL, 10, &touch_task_handle);
     return ESP_OK;
 }
 
@@ -74,4 +79,12 @@ void touch_lvgl_cb (lv_indev_t * indev, lv_indev_data_t * data){
             data->continue_reading = false;
         }
     }
+}
+
+void touch_sleep(void){
+    vTaskSuspend(touch_task_handle);
+}
+
+void touch_wakeup(void){
+    vTaskResume(touch_task_handle);
 }
