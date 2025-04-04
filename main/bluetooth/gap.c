@@ -131,7 +131,7 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
         break;
     case BLE_GAP_EVENT_SUBSCRIBE:
         MODLOG_DFLT(INFO, "subscribe event; att handle: %d",event->subscribe.attr_handle);
-        on_subscribe_gatt_cb(event->subscribe.attr_handle);
+        on_subscribe_gatt_cb(event->subscribe.attr_handle, event->subscribe.cur_notify);
         break;
     }
     return ESP_OK;

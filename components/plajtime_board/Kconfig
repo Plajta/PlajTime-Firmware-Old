@@ -2,8 +2,8 @@ menu "PlajTime Board configuration"
 menu "Battery Settings"
 config BATTERY_ASK_PERIOD_MS
     int "Battery ask interval (ms)"
-    range 1000 30000
-    default 5000
+    range 5000 60000
+    default 30000
     help
         This option sets the interval, in milliseconds, at which the system queries
         the battery status. A lower value results in more frequent updates but may

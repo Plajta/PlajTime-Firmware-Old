@@ -249,19 +249,21 @@ esp_err_t gatt_svc_init(void) {
     return ESP_OK;
 }
 
-void on_subscribe_gatt_cb(uint16_t characteristic_handle) {
-    if (characteristic_handle == battery_level_handle) {
-        ESP_LOGI(TAG, "Battery level notification subscribed");
-        // is_battery_level_subscribed = true;
-    }else{
-        ESP_LOGI(TAG, "Battery level notification unsubscribed");
-        is_battery_level_subscribed = false;
+void on_subscribe_gatt_cb(uint16_t attr_handle, uint8_t cur_notify) {
+    if (attr_handle == battery_level_handle) {
+        if (cur_notify){
+            ESP_LOGI(TAG, "Battery level notification subscribed");
+            is_battery_level_subscribed = true;
+        }
+        else{
+            ESP_LOGI(TAG, "Battery level notification unsubscribed");
+            is_battery_level_subscribed = false;
+        }
     }
 }
 
 esp_err_t send_battery_level_notification(uint16_t conn_handle, uint8_t * level) {
     if (is_battery_level_subscribed) {
-        memcpy(&battery_level_handle, level, sizeof(*level));
         struct os_mbuf *om = ble_hs_mbuf_from_flat(level, sizeof(level));
         ESP_RETURN_ON_ERROR(
             ble_gatts_notify_custom(conn_handle, battery_level_handle, om),
