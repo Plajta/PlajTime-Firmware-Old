@@ -2,6 +2,7 @@
 #include "bluetooth.h"
 #include "esp_err.h"
 #include "esp_check.h"
+#include "gatt_svc.h"
 #include "host/util/util.h"
 #include "services/gap/ble_svc_gap.h"
 #include "host/ble_gap.h"
@@ -12,7 +13,7 @@ static const char* TAG = "BLE-GAP";
 inline static void format_addr(char *addr_str, uint8_t addr[]);
 static void print_conn_desc(struct ble_gap_conn_desc *desc);
 static int gap_event_handler(struct ble_gap_event *event, void *arg);
-
+uint16_t connection_handle;
 static uint8_t own_addr_type;
 static uint8_t addr_val[6] = {0};
 static const uint8_t esp_uri[] = {BLE_GAP_URI_PREFIX_HTTPS, '/', '/', 'p', 'l', 'a', 'j', 't', 'a', '.', 'e', 'u'};
@@ -101,6 +102,7 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
                 TAG,
                 "failed to find connection by handle"
             );
+            connection_handle = event->connect.conn_handle;
             print_conn_desc(&desc);
             struct ble_gap_upd_params params = {
                 .itvl_min = desc.conn_itvl,
@@ -126,6 +128,10 @@ static int gap_event_handler(struct ble_gap_event *event, void *arg) {
     case BLE_GAP_EVENT_ADV_COMPLETE:
         ESP_LOGI(TAG, "advertise complete; reason=%d", event->adv_complete.reason);
         start_advertising();
+        break;
+    case BLE_GAP_EVENT_SUBSCRIBE:
+        MODLOG_DFLT(INFO, "subscribe event; att handle: %d",event->subscribe.attr_handle);
+        on_subscribe_gatt_cb(event->subscribe.attr_handle);
         break;
     }
     return ESP_OK;

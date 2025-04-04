@@ -38,6 +38,8 @@ static uint16_t date_characteristic_handle;
 static uint16_t alert_control_point_handle;
 static uint16_t new_alert_handle;
 static uint16_t battery_level_handle;
+// Subscription handles
+static bool is_battery_level_subscribed = false;
 
 int device_info_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
     //TODO: don't hardcode this values
@@ -222,7 +224,7 @@ static const struct ble_gatt_svc_def gatt_service_table[] = {
         (struct ble_gatt_chr_def[]){
             {.uuid = &battery_level_uuid.u,
                 .access_cb = battery_level_access_cb,
-                .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
+                .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
                 .val_handle = &battery_level_handle},
             {0}
         },
@@ -244,5 +246,28 @@ esp_err_t gatt_svc_init(void) {
         TAG,
         "Failed to queue service definitions"
     );
+    return ESP_OK;
+}
+
+void on_subscribe_gatt_cb(uint16_t characteristic_handle) {
+    if (characteristic_handle == battery_level_handle) {
+        ESP_LOGI(TAG, "Battery level notification subscribed");
+        // is_battery_level_subscribed = true;
+    }else{
+        ESP_LOGI(TAG, "Battery level notification unsubscribed");
+        is_battery_level_subscribed = false;
+    }
+}
+
+esp_err_t send_battery_level_notification(uint16_t conn_handle, uint8_t * level) {
+    if (is_battery_level_subscribed) {
+        memcpy(&battery_level_handle, level, sizeof(*level));
+        struct os_mbuf *om = ble_hs_mbuf_from_flat(level, sizeof(level));
+        ESP_RETURN_ON_ERROR(
+            ble_gatts_notify_custom(conn_handle, battery_level_handle, om),
+            TAG,
+            "Failed to send notification"
+        );
+    }
     return ESP_OK;
 }

@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "esp_check.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include <freertos/FreeRTOS.h>
@@ -39,4 +40,13 @@ esp_err_t ble_sleep(void){
 
 esp_err_t ble_wakeup(void){
     return ble_init();
+}
+
+esp_err_t ble_update_battery_level(uint8_t* level){
+    ESP_RETURN_ON_ERROR(
+        send_battery_level_notification(connection_handle, level),
+        TAG,
+        "Failed to send notification"
+    );
+    return ESP_OK;
 }
