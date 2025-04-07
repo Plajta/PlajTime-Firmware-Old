@@ -5,6 +5,7 @@
 #include "board.h"
 #include "esp_timer.h"
 #include "gui.h"
+#include "esp_pm.h"
 
 static const char* TAG = "Sleep";
 
@@ -58,6 +59,14 @@ void sleep_init(sleep_conf_t* conf){
     esp_sleep_enable_timer_wakeup(DEEPSLEEP_PERIOD_US);
     create_sleep_timer();
     sleep_start_timer();
+    #if CONFIG_PM_ENABLE
+    esp_pm_config_t pm_config = {
+        .max_freq_mhz = 160,
+        .min_freq_mhz = 80,
+        .light_sleep_enable = false
+    };
+    ESP_ERROR_CHECK(esp_pm_configure(&pm_config));
+    #endif // CONFIG_PM_ENABLE
 }
 
 void enter_sleep(){
