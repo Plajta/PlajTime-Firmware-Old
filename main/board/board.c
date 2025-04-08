@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include "board_types.h"
 #include "esp_log.h"
+#include "esp_log_level.h"
 #include "nvs_flash.h"
 #include "esp_sleep.h"
 
@@ -9,6 +10,7 @@
 #include "board.h"
 #include "board_button_types.h"
 #include "plajtime_board.h"
+#include "settings.h"
 #include "sleep.h"
 
 
@@ -58,7 +60,12 @@ void board_init(void) {
         .enter_components_sleep = board_sleep_all_components,
         .exit_components_sleep = board_wakeup_all_components,
     };
+    ble_settings_t ble_settings;
     setup_lvgl();
+    init_nvs();
+    if (!is_settings_valid()){
+        set_default_settings();
+    }
     board_minimal_init(&board);
     sleep_init(&sleep_conf);
     switch (esp_sleep_get_wakeup_cause()) {
@@ -74,7 +81,9 @@ void board_init(void) {
             break;
     }
     if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_TIMER){
-        init_nvs();
-        ble_init();
+        get_ble_settings(&ble_settings);
+        if (ble_settings.enabled) {
+            ble_init();
+        }
     }
 }

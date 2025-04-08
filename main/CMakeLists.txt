@@ -5,12 +5,14 @@ SRCS
     "board/board.c"
     "sleep/sleep.c"
     "bluetooth/bluetooth.c" "bluetooth/gap.c" "bluetooth/gatt_svc.c"
+    "settings/settings.c"
 INCLUDE_DIRS
     "."
     "gui/include" "gui/screens/include"
     "board/include"
     "sleep/include"
     "bluetooth/include"
+    "settings/include"
 REQUIRES
     board_types
     nvs_flash

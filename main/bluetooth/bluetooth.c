@@ -30,12 +30,15 @@ esp_err_t ble_init(void) {
     xTaskCreate(nimble_host_task, "NimBLE Host", 4*1024, NULL, 5, NULL);
     return ESP_OK;
 }
-
-esp_err_t ble_sleep(void){
+esp_err_t ble_deinit(){
     ESP_ERROR_CHECK_WITHOUT_ABORT(ble_gap_adv_stop());
     ESP_ERROR_CHECK_WITHOUT_ABORT(nimble_port_stop());
     ESP_ERROR_CHECK_WITHOUT_ABORT(nimble_port_deinit());
     return ESP_OK;
+}
+
+esp_err_t ble_sleep(void){
+    return ble_deinit();
 }
 
 esp_err_t ble_wakeup(void){

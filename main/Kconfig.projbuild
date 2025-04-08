@@ -59,4 +59,10 @@ config SLEEP_PERIOD_MS
 
         The default is **10000 ms (10 seconds)**, balancing power efficiency and responsiveness.
 endmenu
+
+
+config DEFAULT_BLE_ENABLED
+    bool "Enable BLE by default"
+    default y
+
 endmenu
