@@ -6,7 +6,8 @@
 #include "gui.h"
 
 // Screens
-#include "analog.h"
+// #include "analog.h"
+#include "control.h"
 #include "digital.h"
 
 lv_style_t watchface_base;
@@ -149,5 +150,6 @@ void gui_init(void) {
     // Add screen init callbacks to array
 
     // gui_screens[1][0] = watchface_analog_init;
-    gui_screens[0][0] = watchface_digital_init;
+    gui_screens[0][1] = watchface_digital_init;
+    gui_screens[0][0] = gui_control_init;
 }
