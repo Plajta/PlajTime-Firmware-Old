@@ -1,6 +1,7 @@
 #include "digital.h"
 #include "core/lv_obj.h"
 #include "gui.h"
+#include "misc/lv_palette.h"
 #include "widgets/label/lv_label.h"
 #include <sys/time.h>
 #include "board_battery_types.h"
@@ -43,11 +44,11 @@ lv_obj_t* watchface_digital_init(void)
     lv_obj_align(label_date, LV_ALIGN_CENTER, 0, 24);
 
     lv_obj_set_style_text_font(label_clock, &lv_font_montserrat_48, 0);
-    lv_obj_set_style_text_color(label_clock, lv_palette_main(LV_PALETTE_GREY), 0);
+    lv_obj_set_style_text_color(label_clock, lv_palette_lighten(LV_PALETTE_GREY, 1), 0);
     lv_obj_set_style_text_font(label_date, &lv_font_montserrat_26, 0);
-    lv_obj_set_style_text_color(label_date, lv_palette_main(LV_PALETTE_GREY), 0);
+    lv_obj_set_style_text_color(label_date, lv_palette_lighten(LV_PALETTE_GREY, 1), 0);
     lv_obj_set_style_text_font(label_battery, &lv_font_montserrat_26, 0);
-    lv_obj_set_style_text_color(label_battery, lv_palette_main(LV_PALETTE_GREY), 0);
+    lv_obj_set_style_text_color(label_battery, lv_palette_lighten(LV_PALETTE_GREY, 1), 0);
 
     watchface_digital_update_time();
     watchface_digital_update_voltage();
