@@ -151,5 +151,5 @@ void gui_init(void) {
 
     // gui_screens[1][0] = watchface_analog_init;
     gui_screens[0][1] = watchface_digital_init;
-    gui_screens[0][0] = gui_control_init;
+    gui_screens[SETTINGS_SCREEN_X][SETTINGS_SCREEN_Y] = gui_control_init;
 }

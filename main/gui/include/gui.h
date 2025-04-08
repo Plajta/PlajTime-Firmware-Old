@@ -26,6 +26,9 @@ static TaskHandle_t gui_task_handle = NULL;
 #define SCREENS_WIDTH 1
 #define SCREENS_HEIGHT 2
 
+#define SETTINGS_SCREEN_X 0 // ALSO USED BY FLASHLIGHT
+#define SETTINGS_SCREEN_Y 0 // ALSO USED BY FLASHLIGHT
+
 #define DEFAULT_SCREEN_X 0
 #define DEFAULT_SCREEN_Y 1
 

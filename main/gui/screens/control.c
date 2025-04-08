@@ -5,11 +5,13 @@
 #include "font/lv_symbol_def.h"
 #include "esp_log.h"
 #include "lv_conf_internal.h"
+#include "misc/lv_event.h"
 #include "misc/lv_types.h"
 #include "widgets/label/lv_label.h"
 #include "widgets/button/lv_button.h"
 #include "widgets/slider/lv_slider.h"
 #include "plajtime_icons.h"
+#include "flashlight.h"
 
 static void gui_control_brightness_slider_cb(lv_event_t * e)
 {
@@ -27,6 +29,12 @@ static void gui_control_toggle_cb(lv_event_t * e)
     } else {
         ESP_LOGI("GUI/Control", "Toggle unchecked");
     }
+}
+
+static void gui_control_flashlight_cb(lv_event_t * e)
+{
+    lv_obj_t* flashlight = gui_flashlight_init();
+    lv_screen_load(flashlight);
 }
 
 lv_obj_t* gui_control_add_slider(lv_obj_t* parent, lv_event_cb_t event_cb)
@@ -83,6 +91,25 @@ lv_obj_t* gui_control_add_toggle(lv_obj_t* parent, lv_event_cb_t event_cb)
     return button;
 }
 
+lv_obj_t* gui_control_add_button(lv_obj_t* parent, lv_event_cb_t event_cb)
+{
+    lv_obj_t * button = lv_button_create(parent);
+    lv_obj_remove_style_all(button);
+    lv_obj_set_size(button, 102, 102);
+    if (event_cb != NULL){
+        lv_obj_add_event_cb(button, event_cb, LV_EVENT_RELEASED, NULL);
+    }
+
+    lv_obj_set_style_bg_color(button, lv_color_hex(0xffffffff), 0);
+    lv_obj_set_style_bg_opa(button, 46, 0);
+    lv_obj_set_style_radius(button, 50, 0);
+    lv_obj_set_style_bg_color(button, lv_color_hex(0xff7c5186), LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(button, 255, LV_STATE_PRESSED);
+    lv_obj_set_style_text_color(button, lv_palette_lighten(LV_PALETTE_GREY, 1), 0);
+
+    return button;
+}
+
 lv_obj_t* gui_control_add_label(lv_obj_t* parent, const char* text, const lv_font_t* font)
 {
     lv_obj_t * label = lv_label_create(parent);
@@ -130,7 +157,7 @@ lv_obj_t* gui_control_init(void)
     gui_control_add_slider(gui_control_rows[0], gui_control_brightness_slider_cb);
     lv_obj_t* ble_toggle = gui_control_add_toggle(gui_control_rows[1], gui_control_toggle_cb);
     gui_control_add_label(ble_toggle, PLAJTIME_BLE, &plajtime_icons);
-    lv_obj_t* flash_toggle = gui_control_add_toggle(gui_control_rows[1], gui_control_toggle_cb);
+    lv_obj_t* flash_toggle = gui_control_add_button(gui_control_rows[1], gui_control_flashlight_cb);
     gui_control_add_label(flash_toggle, PLAJTIME_FLASHLIGHT, &plajtime_icons);
 
     return control;
