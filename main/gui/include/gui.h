@@ -6,6 +6,8 @@
 #include "misc/lv_style.h"
 #include "esp_timer.h"
 
+LV_FONT_DECLARE(montserrat_96)
+
 typedef lv_obj_t* (*gui_screen_cb_t)(void);
 
 // LVGL setup
