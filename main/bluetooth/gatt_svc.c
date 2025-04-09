@@ -38,7 +38,7 @@ static uint16_t date_characteristic_handle;
 static uint16_t alert_control_point_handle;
 static uint16_t new_alert_handle;
 static uint16_t battery_level_handle;
-// Subscription handles
+// Subscription access flags
 static bool is_battery_level_subscribed = false;
 
 int device_info_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {

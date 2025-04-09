@@ -1,8 +1,8 @@
 #include "board.h"
 #include <stdint.h>
+#include "ble_settings.h"
 #include "board_types.h"
 #include "esp_log.h"
-#include "esp_log_level.h"
 #include "nvs_flash.h"
 #include "esp_sleep.h"
 
@@ -62,7 +62,6 @@ void board_init(void) {
         .enter_components_sleep = board_sleep_all_components,
         .exit_components_sleep = board_wakeup_all_components,
     };
-    ble_settings_t ble_settings;
     setup_lvgl();
     init_nvs();
     if (!is_settings_valid()){
@@ -83,8 +82,11 @@ void board_init(void) {
             break;
     }
     if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_TIMER){
+        ble_settings_t ble_settings;
+        open_ble_settings();
         get_ble_settings(&ble_settings);
-        if (ble_settings.enabled) {
+        close_ble_settings();
+        if (ble_settings.enabled){
             ble_init();
         }
     }

@@ -6,7 +6,7 @@ SRCS
     "board/board.c"
     "sleep/sleep.c"
     "bluetooth/bluetooth.c" "bluetooth/gap.c" "bluetooth/gatt_svc.c"
-    "settings/settings.c"
+    "settings/settings.c" "settings/ble_settings.c"
 INCLUDE_DIRS
     "."
     "gui/include" "gui/screens/include"
