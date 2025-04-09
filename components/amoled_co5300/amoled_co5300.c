@@ -74,6 +74,7 @@ esp_err_t display_full_init(void) {
     ESP_ERROR_CHECK(display_minimal_init());
     display_hw_reset();
     INIT_CMDS(display_send_spi);
+    display_set_brightness(0xFF);
     ESP_LOGI(TAG, "Init done!");
     return ESP_OK;
 }
@@ -99,6 +100,10 @@ esp_err_t display_wakeup(void){
     return ESP_OK;
 }
 
+esp_err_t display_set_brightness(uint8_t brightness){
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_BRIGHTNESS, &brightness, 1));
+    return ESP_OK;
+}
 
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
     size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;

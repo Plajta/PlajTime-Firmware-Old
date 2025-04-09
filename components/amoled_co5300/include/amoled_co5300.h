@@ -16,6 +16,7 @@ esp_err_t display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart,
 esp_err_t display_send_pixels(uint8_t* data, size_t data_len);
 esp_err_t display_sleep(void);
 esp_err_t display_wakeup(void);
+esp_err_t display_set_brightness(uint8_t brightness);
 
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map);
 void display_rounder_event_cb(lv_event_t * e);
