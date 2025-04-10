@@ -1,11 +1,10 @@
 #include "board.h"
 #include <stdint.h>
-#include "ble_settings.h"
-#include "board_types.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "esp_sleep.h"
 
+#include "board_types.h"
 #include "bluetooth.h"
 #include "board.h"
 #include "board_button_types.h"
@@ -82,11 +81,11 @@ void board_init(void) {
             break;
     }
     if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_TIMER){
-        ble_settings_t ble_settings;
-        open_ble_settings();
-        get_ble_settings(&ble_settings);
-        close_ble_settings();
-        if (ble_settings.enabled){
+        settings_t settings;
+        open_settings();
+        get_settings(&settings);
+        close_settings();
+        if (settings.ble->enabled){
             ble_init();
         }
     }
