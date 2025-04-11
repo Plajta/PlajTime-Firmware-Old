@@ -9,7 +9,6 @@
 #include "ioe_tca6408a.h"
 #include "touch_chsc6x.h"
 #include "pic_bq2562x.h"
-#include "amoled_co5300.h"
 #include "peripherals.h"
 #include "plajtime_battery.h"
 #include "amoled_co5300.h"
