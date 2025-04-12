@@ -1,7 +1,7 @@
 idf_component_register(
 SRCS
     "PlajTime.c"
-    "gui/gui.c" "gui/screens/analog.c" "gui/screens/digital.c" "gui/screens/control.c" "gui/screens/flashlight.c"
+    "gui/gui.c" "gui/screens/analog.c" "gui/screens/digital.c" "gui/screens/control.c" "gui/screens/flashlight.c" "gui/screens/notifications.c"
     "gui/fonts/plajtime_icons.c" "gui/fonts/montserrat_96.c"
     "board/board.c"
     "sleep/sleep.c"

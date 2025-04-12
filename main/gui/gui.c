@@ -9,6 +9,7 @@
 // #include "analog.h"
 #include "control.h"
 #include "digital.h"
+#include "notifications.h"
 
 lv_style_t watchface_base;
 
@@ -152,4 +153,5 @@ void gui_init(void) {
     // gui_screens[1][0] = watchface_analog_init;
     gui_screens[0][1] = watchface_digital_init;
     gui_screens[SETTINGS_SCREEN_X][SETTINGS_SCREEN_Y] = gui_control_init;
+    gui_screens[1][1] = gui_notifications_init;
 }
