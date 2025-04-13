@@ -44,14 +44,27 @@ void display_hw_reset(){
     vTaskDelay(pdMS_TO_TICKS(50));
 }
 
-esp_err_t display_send_spi(uint8_t cmd, uint8_t addr, uint8_t* data, size_t data_len) {
+esp_err_t display_send_spi(uint8_t addr, uint8_t* data, size_t data_len) {
     spi_transaction_t t = {
-        .cmd = cmd,
+        .cmd = CMD_WRITE,
         .addr = addr,
         .tx_buffer = data,
         .length = (data != NULL ? data_len * 8 : 0),
     };
     return spi_device_polling_transmit(spi_lcd_handle, &t);
+}
+
+esp_err_t display_receive_spi(uint8_t addr, uint8_t* data, size_t data_len) {
+    spi_transaction_t t = {
+        .cmd = CMD_WRITE,
+        .addr = addr,
+        .rxlength = 2*8,
+        .flags = SPI_TRANS_USE_RXDATA
+    };
+    int ret = spi_device_polling_transmit(spi_lcd_handle, &t);
+    data[0] = t.rx_data[0];
+    data[1] = t.rx_data[1];
+    return ret;
 }
 
 esp_err_t display_send_pixels(uint8_t* data, size_t data_len) {
@@ -74,8 +87,9 @@ esp_err_t display_full_init(void) {
     ESP_ERROR_CHECK(display_minimal_init());
     display_hw_reset();
     INIT_CMDS(display_send_spi);
-    display_set_brightness(0xFF);
+    display_set_brightness(0x69);
     ESP_LOGI(TAG, "Init done!");
+    display_get_brightness(NULL);
     return ESP_OK;
 }
 
@@ -85,23 +99,31 @@ esp_err_t display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart,
 	Xend=Xend+0x06;
 	uint8_t column_data[] = {Xstart>>8, Xstart&0xff, Xend>>8, Xend&0xff};
 	uint8_t row_data[] = {Ystart>>8, Ystart&0xff, Yend>>8, Yend&0xff};
-	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_COLUMN_START, column_data, 4));
-	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_ROW_START, row_data, 4));
+	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SET_COLUMN_START, column_data, 4));
+	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SET_ROW_START, row_data, 4));
 	return ESP_OK;
 }
 
 esp_err_t display_sleep(void){
-    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SLEEP_IN, NULL, 0));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SLEEP_IN, NULL, 0));
     return ESP_OK;
 }
 
 esp_err_t display_wakeup(void){
-    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SLEEP_OUT, NULL, 0));
     return ESP_OK;
 }
 
 esp_err_t display_set_brightness(uint8_t brightness){
-    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_BRIGHTNESS, &brightness, 1));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SET_BRIGHTNESS, &brightness, 1));
+    return ESP_OK;
+}
+
+esp_err_t display_get_brightness(uint8_t *brightness){
+    uint8_t data[10];
+    int err = display_receive_spi(0x0A, data, 10);
+    ESP_LOGI(TAG, "Brightness: Ox%x%x%x%x%x%x%x%x%x%x", data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]);
+    ESP_LOGI(TAG, "Brightness: %d",err);
     return ESP_OK;
 }
 

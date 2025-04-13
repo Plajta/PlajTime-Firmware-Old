@@ -32,6 +32,7 @@
 #define ADR_SET_SCAN_DIRECTION 0x36
 #define ADR_SET_PIXEL_FORMAT 0x3A
 #define ADR_SET_BRIGHTNESS 0x51
+#define ADR_GET_BRIGHTNESS 0x52
 #define ADR_WRITE_CTRL 0x53
 #define ADR_WRITE_HBM 0x63
 #define ADR_CONTROL_SRAM 0xC4 //enable or disable sram
