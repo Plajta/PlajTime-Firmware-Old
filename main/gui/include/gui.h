@@ -6,6 +6,11 @@
 #include "misc/lv_style.h"
 #include "esp_timer.h"
 
+LV_FONT_DECLARE(azeret_mono_132)
+LV_FONT_DECLARE(azeret_mono_48)
+LV_FONT_DECLARE(azeret_mono_30)
+// Icons are in plajtime_icons.h
+
 typedef lv_obj_t* (*gui_screen_cb_t)(void);
 
 // LVGL setup

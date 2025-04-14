@@ -7,4 +7,14 @@ LV_FONT_DECLARE(plajtime_icons)
 
 #define PLAJTIME_BLE "\xEE\x80\x81" /*57345, 0xE001*/
 
+#define PLAJTIME_CHARGING "\xEE\x80\x85" /*57349, 0xE005*/
+
+#define PLAJTIME_BATTERY_EMPTY "\xEE\x80\x86" /*57350, 0xE006*/
+
+#define PLAJTIME_BATTERY_1 "\xEE\x80\x87" /*57351, 0xE007*/
+
+#define PLAJTIME_BATTERY_2 "\xEE\x80\x88" /*57352, 0xE008*/
+
+#define PLAJTIME_BATTERY_FULL "\xEE\x80\x89" /*57353, 0xE009*/
+
 #endif
