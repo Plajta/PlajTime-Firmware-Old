@@ -11,6 +11,15 @@
 #include "digital.h"
 #include "notifications.h"
 
+static lv_obj_t* current_screen;
+
+static uint8_t screen_x = DEFAULT_SCREEN_X;
+static uint8_t screen_y = DEFAULT_SCREEN_Y;
+
+static SemaphoreHandle_t gui_mux = NULL;
+static esp_timer_handle_t lvgl_tick_timer = NULL;
+static TaskHandle_t gui_task_handle = NULL;
+
 lv_style_t watchface_base;
 
 gui_screen_cb_t gui_screens[SCREENS_WIDTH][SCREENS_HEIGHT];

@@ -20,10 +20,6 @@ typedef lv_obj_t* (*gui_screen_cb_t)(void);
 #define LVGL_TASK_PRIORITY 2
 #define LVGL_TASK_MAX_DELAY 33
 
-static SemaphoreHandle_t gui_mux = NULL;
-static esp_timer_handle_t lvgl_tick_timer = NULL;
-static TaskHandle_t gui_task_handle = NULL;
-
 // Screen layout
 
 #define SCREENS_WIDTH 2
@@ -34,11 +30,6 @@ static TaskHandle_t gui_task_handle = NULL;
 
 #define DEFAULT_SCREEN_X 0
 #define DEFAULT_SCREEN_Y 1
-
-static uint8_t screen_x = DEFAULT_SCREEN_X;
-static uint8_t screen_y = DEFAULT_SCREEN_Y;
-
-static lv_obj_t* current_screen;
 
 extern gui_screen_cb_t gui_screens[SCREENS_WIDTH][SCREENS_HEIGHT];
 

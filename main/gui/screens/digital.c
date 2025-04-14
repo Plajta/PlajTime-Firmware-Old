@@ -7,7 +7,6 @@
 #include "layouts/flex/lv_flex.h"
 #include "misc/lv_area.h"
 #include "misc/lv_palette.h"
-#include "misc/lv_text.h"
 #include "plajtime_battery.h"
 #include "widgets/label/lv_label.h"
 #include <sys/_intsup.h>
@@ -15,6 +14,26 @@
 #include "board.h"
 #include "plajtime_icons.h"
 
+static lv_obj_t * label_hour;
+static lv_obj_t * label_minute;
+static lv_obj_t * label_second;
+
+static lv_obj_t * label_date;
+
+static lv_obj_t * label_battery;
+static lv_obj_t * label_charging_indicator;
+
+
+static lv_timer_t * digital_timer;
+
+static uint8_t last_hour;
+static uint8_t last_minute;
+static uint8_t last_second;
+
+static uint8_t last_yday;
+
+static uint8_t last_battery_index;
+static bool last_charging;
 
 void watchface_digital_update_time(bool optimized);
 void watchface_digital_check_update_battery(bool optimized);
