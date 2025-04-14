@@ -2,7 +2,6 @@
 #include "misc/lv_color.h"
 #include "misc/lv_types.h"
 #include "widgets/label/lv_label.h"
-#include "esp_log.h"
 
 lv_obj_t* create_notification_widget(lv_obj_t* parent, const char* title, const char* content, const char* datetime) {
     // Create main container

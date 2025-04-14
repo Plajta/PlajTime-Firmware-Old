@@ -2,9 +2,7 @@
 #define PT_GUI
 
 #include <src/display/lv_display.h>
-#include "freertos/idf_additions.h"
 #include "misc/lv_style.h"
-#include "esp_timer.h"
 
 LV_FONT_DECLARE(azeret_mono_132)
 LV_FONT_DECLARE(azeret_mono_48)
