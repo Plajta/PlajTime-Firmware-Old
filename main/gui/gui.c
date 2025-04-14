@@ -2,6 +2,8 @@
 #include "core/lv_obj_event.h"
 #include "draw/lv_draw_rect.h"
 #include "misc/lv_timer.h"
+#include "freertos/idf_additions.h"
+#include "esp_timer.h"
 #include "esp_timer.h"
 #include "gui.h"
 
