@@ -8,13 +8,14 @@ touch_data_t touch_calculate_cords(uint8_t* buff){
     uint8_t sector_byte = buff[0];
     uint8_t x = buff[1];
     uint8_t y = buff[2];
-    touch_data.pressed = sector_byte & TOUCH_PRESSED_MASK;
-    uint8_t sector_base = sector_byte & SECTOR_BASE_MASK;
-    int sector_index = (sector_base - SECTOR_OFFSET) / SECTOR_STEP;
-    bool is_high_x = (sector_index & HIGH_X_INDEX_MASK);
-    bool is_high_y = (sector_index & HIGH_Y_INDEX_MASK);
+    bool is_loosen = (sector_byte & (0x01 << LOOSE_BIT_INDEX));
+    bool is_keep = (sector_byte & (0x01 << KEEP_BIT_INDEX));
+    bool is_pressed = !is_loosen & !is_keep;
+    bool is_high_x = (sector_byte & (0x01 << HIGH_X_BIT_INDEX));
+    bool is_high_y = (sector_byte & (0x01 << HIGH_Y_BIT_INDEX));
     touch_data.x = (is_high_x * 0xFF) + x;
     touch_data.y = (is_high_y * 0xFF) + y;
+    touch_data.pressed = is_keep ^ is_pressed;
     return touch_data;
 }
 

@@ -27,9 +27,6 @@ static void touch_task(void* arg){
                     touch_callback(touch_callback_args);
                 }
                 xQueueSendToBack(touch_lvgl_queue_handle, &touch_now, 0);
-
-                //ESP_LOGI("Touch", "x %i y %i touch %i", touch_now.x, touch_now.y, touch_now.pressed); /*In future must be deleted*/
-
                 last_touch = touch_now;
             }
         }
