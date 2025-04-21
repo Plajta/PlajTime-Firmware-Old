@@ -13,13 +13,15 @@
 #include <time.h>
 #include "amoled_co5300.h"
 #include "ioe_tca6408a.h"
+#include "esp_check.h"
 
 static const char *TAG = "CO5300";
 
 spi_device_handle_t spi_lcd_handle;
+spi_device_handle_t spi_lcd_read_handle;
 
 
-esp_err_t add_spi_CO5300_dev(spi_device_handle_t *spi_lcd_handle) {
+esp_err_t add_spi_CO5300_dev() {
     spi_device_interface_config_t lcd_interface_conf = {
         .spics_io_num = AMOLED_SPI_CS,
         .clock_speed_hz = SPI_MASTER_FREQ_80M,
@@ -30,7 +32,18 @@ esp_err_t add_spi_CO5300_dev(spi_device_handle_t *spi_lcd_handle) {
         .address_bits = 16,
         .flags = SPI_DEVICE_HALFDUPLEX
     };
-    return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, spi_lcd_handle);
+    spi_device_interface_config_t lcd_interface_read_conf = {
+        .spics_io_num = -1,
+        .clock_speed_hz = SPI_MASTER_FREQ_20M,
+        .mode = 0,
+        .queue_size = 1, // Transaction queue size
+        .command_bits = 8,
+        .dummy_bits = 8, // zero bits between address and data
+        .address_bits = 16,
+        .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_3WIRE
+    };
+    ESP_RETURN_ON_ERROR(spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle), TAG, "failed to add spi device");
+    return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_read_conf, &spi_lcd_read_handle);
 }
 
 void display_hw_reset(){
@@ -56,14 +69,12 @@ esp_err_t display_send_spi(uint8_t addr, uint8_t* data, size_t data_len) {
 
 esp_err_t display_receive_spi(uint8_t addr, uint8_t* data, size_t data_len) {
     spi_transaction_t t = {
-        .cmd = CMD_WRITE,
+        .cmd = CMD_READ,
         .addr = addr,
-        .rxlength = 2*8,
-        .flags = SPI_TRANS_USE_RXDATA
+        .rx_buffer = data,
+        .rxlength = data_len * 8,
     };
-    int ret = spi_device_polling_transmit(spi_lcd_handle, &t);
-    data[0] = t.rx_data[0];
-    data[1] = t.rx_data[1];
+    esp_err_t ret = spi_device_polling_transmit(spi_lcd_read_handle, &t);
     return ret;
 }
 
@@ -80,7 +91,7 @@ esp_err_t display_send_pixels(uint8_t* data, size_t data_len) {
 }
 
 esp_err_t display_minimal_init(void) {
-    return add_spi_CO5300_dev(&spi_lcd_handle);
+    return add_spi_CO5300_dev();
 }
 
 esp_err_t display_full_init(void) {
@@ -120,10 +131,10 @@ esp_err_t display_set_brightness(uint8_t brightness){
 }
 
 esp_err_t display_get_brightness(uint8_t *brightness){
-    uint8_t data[10];
-    int err = display_receive_spi(0x0A, data, 10);
-    ESP_LOGI(TAG, "Brightness: Ox%x%x%x%x%x%x%x%x%x%x", data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]);
-    ESP_LOGI(TAG, "Brightness: %d",err);
+    uint8_t data[3];
+    int err = display_receive_spi(0x04, data, 3);
+    ESP_LOGI(TAG, "Display ID: %02X %02X %02X", data[0], data[1], data[2]);
+    ESP_LOGI(TAG, "err: %d",err);
     return ESP_OK;
 }
 
