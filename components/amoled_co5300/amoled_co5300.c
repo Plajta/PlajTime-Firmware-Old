@@ -138,6 +138,13 @@ esp_err_t display_get_brightness(uint8_t *brightness){
     return display_receive_spi(ADDR_GET_BRIGHTNESS, brightness, 1);
 }
 
+esp_err_t display_set_all_pixels_on_mode(void){
+    return display_send_spi(ADDR_SET_ALL_PIXELS_ON, NULL, 0);
+}
+esp_err_t display_set_normal_mode(void){
+    return display_send_spi(ADDR_SET_NORMAL_MODE, NULL, 0);
+}
+
 void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map){
     size_t writesize = (area->x2-area->x1)*(area->y2-area->y1+2)*3;
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
