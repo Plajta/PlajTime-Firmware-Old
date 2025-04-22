@@ -21,22 +21,22 @@
 //           ADDRESSES            //
 // --- ---- --- ---- --- ---- --- //
 
-#define ADR_SLEEP_IN 0x10
-#define ADR_SLEEP_OUT 0x11
-#define ADR_DISPLAY_OFF 0x28
-#define ADR_DISPLAY_ON 0x29
-#define ADR_SET_COLUMN_START 0x2A
-#define ADR_SET_ROW_START 0x2B
-#define ADR_START_PIXEL_WRITE 0x2C
-#define ADR_CONTROL_TERING_PIN 0x35
-#define ADR_SET_SCAN_DIRECTION 0x36
-#define ADR_SET_PIXEL_FORMAT 0x3A
-#define ADR_SET_BRIGHTNESS 0x51
-#define ADR_GET_BRIGHTNESS 0x52
-#define ADR_WRITE_CTRL 0x53
-#define ADR_WRITE_HBM 0x63
-#define ADR_CONTROL_SRAM 0xC4 //enable or disable sram
-#define ADR_SELECT_PAGE 0xFE
+#define ADDR_SLEEP_IN 0x10
+#define ADDR_SLEEP_OUT 0x11
+#define ADDR_DISPLAY_OFF 0x28
+#define ADDR_DISPLAY_ON 0x29
+#define ADDR_SET_COLUMN_START 0x2A
+#define ADDR_SET_ROW_START 0x2B
+#define ADDR_START_PIXEL_WRITE 0x2C
+#define ADDR_CONTROL_TERING_PIN 0x35
+#define ADDR_SET_SCAN_DIRECTION 0x36
+#define ADDR_SET_PIXEL_FORMAT 0x3A
+#define ADDR_SET_BRIGHTNESS 0x51
+#define ADDR_GET_BRIGHTNESS 0x52
+#define ADDR_WRITE_CTRL 0x53
+#define ADDR_WRITE_HBM 0x63
+#define ADDR_CONTROL_SRAM 0xC4 //enable or disable sram
+#define ADDR_SELECT_PAGE 0xFE
 
 
 #endif
