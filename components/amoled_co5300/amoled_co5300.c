@@ -2,6 +2,7 @@
 #include "co5300_init.h"
 #include "co5300_registers.h"
 #include "display/lv_display.h"
+#include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_err.h"
 #include "esp_log.h"
@@ -12,25 +13,52 @@
 #include <sys/types.h>
 #include <time.h>
 #include "amoled_co5300.h"
+#include "hal/gpio_types.h"
 #include "ioe_tca6408a.h"
+#include "esp_check.h"
 
 static const char *TAG = "CO5300";
 
 spi_device_handle_t spi_lcd_handle;
+spi_device_handle_t spi_lcd_read_handle;
 
+void amoled_pre_trans_pb(spi_transaction_t* t){
+    gpio_set_level(AMOLED_SPI_CS, 0);
+}
+void amoled_post_trans_pb(spi_transaction_t* t){
+    gpio_set_level(AMOLED_SPI_CS, 1);
+}
 
-esp_err_t add_spi_CO5300_dev(spi_device_handle_t *spi_lcd_handle) {
+esp_err_t add_spi_CO5300_dev() {
+    gpio_set_direction(AMOLED_SPI_CS, GPIO_MODE_OUTPUT);
+    gpio_set_level(AMOLED_SPI_CS, 1);
     spi_device_interface_config_t lcd_interface_conf = {
-        .spics_io_num = AMOLED_SPI_CS,
+        .spics_io_num = -1,
         .clock_speed_hz = SPI_MASTER_FREQ_80M,
         .mode = 0,
         .queue_size = 1, // Transaction queue size
         .command_bits = 8,
         .dummy_bits = 8, // zero bits between address and data
         .address_bits = 16,
-        .flags = SPI_DEVICE_HALFDUPLEX
+        .flags = SPI_DEVICE_HALFDUPLEX,
+        .post_cb = amoled_post_trans_pb,
+        .pre_cb = amoled_pre_trans_pb
+
     };
-    return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, spi_lcd_handle);
+    spi_device_interface_config_t lcd_interface_read_conf = {
+        .spics_io_num = -1,
+        .clock_speed_hz = SPI_MASTER_FREQ_20M,
+        .mode = 0,
+        .queue_size = 1, // Transaction queue size
+        .command_bits = 8,
+        .dummy_bits = 8, // zero bits between address and data
+        .address_bits = 16,
+        .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_3WIRE,
+        .post_cb = amoled_post_trans_pb,
+        .pre_cb = amoled_pre_trans_pb
+    };
+    ESP_RETURN_ON_ERROR(spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle), TAG, "failed to add spi device");
+    return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_read_conf, &spi_lcd_read_handle);
 }
 
 void display_hw_reset(){
@@ -44,14 +72,25 @@ void display_hw_reset(){
     vTaskDelay(pdMS_TO_TICKS(50));
 }
 
-esp_err_t display_send_spi(uint8_t cmd, uint8_t addr, uint8_t* data, size_t data_len) {
+esp_err_t display_send_spi(uint8_t addr, uint8_t* data, size_t data_len) {
     spi_transaction_t t = {
-        .cmd = cmd,
+        .cmd = CMD_WRITE,
         .addr = addr,
         .tx_buffer = data,
         .length = (data != NULL ? data_len * 8 : 0),
     };
     return spi_device_polling_transmit(spi_lcd_handle, &t);
+}
+
+esp_err_t display_receive_spi(uint8_t addr, uint8_t* data, size_t data_len) {
+    spi_transaction_t t = {
+        .cmd = CMD_READ,
+        .addr = addr,
+        .rx_buffer = data,
+        .rxlength = data_len * 8,
+    };
+    esp_err_t ret = spi_device_polling_transmit(spi_lcd_read_handle, &t);
+    return ret;
 }
 
 esp_err_t display_send_pixels(uint8_t* data, size_t data_len) {
@@ -67,15 +106,16 @@ esp_err_t display_send_pixels(uint8_t* data, size_t data_len) {
 }
 
 esp_err_t display_minimal_init(void) {
-    return add_spi_CO5300_dev(&spi_lcd_handle);
+    return add_spi_CO5300_dev();
 }
 
 esp_err_t display_full_init(void) {
     ESP_ERROR_CHECK(display_minimal_init());
     display_hw_reset();
     INIT_CMDS(display_send_spi);
-    display_set_brightness(0xFF);
+    display_set_brightness(0x69);
     ESP_LOGI(TAG, "Init done!");
+    display_get_brightness(NULL);
     return ESP_OK;
 }
 
@@ -85,23 +125,31 @@ esp_err_t display_set_draw_zone(uint16_t Xstart, uint16_t Xend, uint16_t Ystart,
 	Xend=Xend+0x06;
 	uint8_t column_data[] = {Xstart>>8, Xstart&0xff, Xend>>8, Xend&0xff};
 	uint8_t row_data[] = {Ystart>>8, Ystart&0xff, Yend>>8, Yend&0xff};
-	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_COLUMN_START, column_data, 4));
-	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_ROW_START, row_data, 4));
+	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SET_COLUMN_START, column_data, 4));
+	ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SET_ROW_START, row_data, 4));
 	return ESP_OK;
 }
 
 esp_err_t display_sleep(void){
-    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SLEEP_IN, NULL, 0));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SLEEP_IN, NULL, 0));
     return ESP_OK;
 }
 
 esp_err_t display_wakeup(void){
-    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SLEEP_OUT, NULL, 0));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SLEEP_OUT, NULL, 0));
     return ESP_OK;
 }
 
 esp_err_t display_set_brightness(uint8_t brightness){
-    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(CMD_WRITE, ADR_SET_BRIGHTNESS, &brightness, 1));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADR_SET_BRIGHTNESS, &brightness, 1));
+    return ESP_OK;
+}
+
+esp_err_t display_get_brightness(uint8_t *brightness){
+    uint8_t data[3];
+    int err = display_receive_spi(0x04, data, 3);
+    ESP_LOGI(TAG, "Display ID: %02X %02X %02X", data[0], data[1], data[2]);
+    ESP_LOGI(TAG, "err: %d",err);
     return ESP_OK;
 }
 
