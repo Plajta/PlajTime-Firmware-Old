@@ -2,6 +2,7 @@
 #include "co5300_init.h"
 #include "co5300_registers.h"
 #include "display/lv_display.h"
+#include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_err.h"
 #include "esp_log.h"
@@ -12,6 +13,7 @@
 #include <sys/types.h>
 #include <time.h>
 #include "amoled_co5300.h"
+#include "hal/gpio_types.h"
 #include "ioe_tca6408a.h"
 #include "esp_check.h"
 
@@ -20,17 +22,28 @@ static const char *TAG = "CO5300";
 spi_device_handle_t spi_lcd_handle;
 spi_device_handle_t spi_lcd_read_handle;
 
+void amoled_pre_trans_pb(spi_transaction_t* t){
+    gpio_set_level(AMOLED_SPI_CS, 0);
+}
+void amoled_post_trans_pb(spi_transaction_t* t){
+    gpio_set_level(AMOLED_SPI_CS, 1);
+}
 
 esp_err_t add_spi_CO5300_dev() {
+    gpio_set_direction(AMOLED_SPI_CS, GPIO_MODE_OUTPUT);
+    gpio_set_level(AMOLED_SPI_CS, 1);
     spi_device_interface_config_t lcd_interface_conf = {
-        .spics_io_num = AMOLED_SPI_CS,
+        .spics_io_num = -1,
         .clock_speed_hz = SPI_MASTER_FREQ_80M,
         .mode = 0,
         .queue_size = 1, // Transaction queue size
         .command_bits = 8,
         .dummy_bits = 8, // zero bits between address and data
         .address_bits = 16,
-        .flags = SPI_DEVICE_HALFDUPLEX
+        .flags = SPI_DEVICE_HALFDUPLEX,
+        .post_cb = amoled_post_trans_pb,
+        .pre_cb = amoled_pre_trans_pb
+
     };
     spi_device_interface_config_t lcd_interface_read_conf = {
         .spics_io_num = -1,
@@ -40,7 +53,9 @@ esp_err_t add_spi_CO5300_dev() {
         .command_bits = 8,
         .dummy_bits = 8, // zero bits between address and data
         .address_bits = 16,
-        .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_3WIRE
+        .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_3WIRE,
+        .post_cb = amoled_post_trans_pb,
+        .pre_cb = amoled_pre_trans_pb
     };
     ESP_RETURN_ON_ERROR(spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle), TAG, "failed to add spi device");
     return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_read_conf, &spi_lcd_read_handle);
