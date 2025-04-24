@@ -58,13 +58,9 @@ esp_err_t add_spi_CO5300_dev() {
 
 void display_hw_reset(){
     ioe_set_reg_pin(ioe_reg_output, 1, 0);
-    vTaskDelay(pdMS_TO_TICKS(200));
+    vTaskDelay(pdMS_TO_TICKS(1));
     ioe_set_reg_pin(ioe_reg_output, 1, 1);
-    vTaskDelay(pdMS_TO_TICKS(100));
-    ioe_set_reg_pin(ioe_reg_output, 1, 0);
-    vTaskDelay(pdMS_TO_TICKS(200));
-    ioe_set_reg_pin(ioe_reg_output, 1, 1);
-    vTaskDelay(pdMS_TO_TICKS(50));
+    vTaskDelay(pdMS_TO_TICKS(5));
 }
 
 esp_err_t display_send_spi(uint8_t addr, uint8_t* data, size_t data_len) {
