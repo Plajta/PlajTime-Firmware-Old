@@ -32,24 +32,29 @@ void amoled_post_trans_pb(spi_transaction_t* t){
 esp_err_t add_spi_CO5300_dev() {
     gpio_set_direction(AMOLED_SPI_CS, GPIO_MODE_OUTPUT);
     gpio_set_level(AMOLED_SPI_CS, 1);
-    spi_device_interface_config_t lcd_interface_conf = {
-        .spics_io_num = -1,
-        .clock_speed_hz = SPI_MASTER_FREQ_80M,
-        .mode = 0,
-        .queue_size = 1, // Transaction queue size
-        .command_bits = 8,
-        .dummy_bits = 8, // zero bits between address and data
-        .address_bits = 16,
-        .flags = SPI_DEVICE_HALFDUPLEX,
-        .post_cb = amoled_post_trans_pb,
-        .pre_cb = amoled_pre_trans_pb
-
+    spi_device_interface_config_t lcd_write_config = {
+        .spics_io_num     = -1, // CS controlled manually
+        .clock_speed_hz   = SPI_MASTER_FREQ_80M,
+        .mode             = 0,
+        .command_bits     = 8,
+        .address_bits     = 16,
+        .dummy_bits       = 8,
+        .queue_size       = 1,
+        .flags            = SPI_DEVICE_HALFDUPLEX,
+        .pre_cb           = amoled_pre_trans_pb,
+        .post_cb          = amoled_post_trans_pb
     };
-    ESP_RETURN_ON_ERROR(spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, &spi_lcd_handle), TAG, "failed to add spi device");
-    lcd_interface_conf.clock_speed_hz = SPI_MASTER_FREQ_20M;
-    lcd_interface_conf.flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_3WIRE;
-    return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_interface_conf, &spi_lcd_read_handle);
+    ESP_RETURN_ON_ERROR(
+        spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_write_config, &spi_lcd_handle),
+        TAG,
+        "Failed to add SPI write device"
+    );
+    spi_device_interface_config_t lcd_read_config = lcd_write_config;
+    lcd_read_config.clock_speed_hz = SPI_MASTER_FREQ_20M; // Lower speed for reads
+    lcd_read_config.flags |= SPI_DEVICE_3WIRE;
+    return spi_bus_add_device(DISPLAY_SPI_HOST, &lcd_read_config, &spi_lcd_read_handle);
 }
+
 
 void display_hw_reset(){
     ioe_set_reg_pin(ioe_reg_output, 1, 0);
