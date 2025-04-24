@@ -155,6 +155,11 @@ void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * 
 void display_rounder_event_cb(lv_event_t * e)
 {
     lv_area_t * a = lv_event_get_invalidated_area(e);
-    a->x1 = a->x1 & (~0x1); /* Ensure x1 is even */
-    a->x2 = a->x2 | 0x1;    /* Ensure x2 is odd */
+    // Ensure starting coordinates are even
+    a->x1 = a->x1 & (~0x1);
+    a->y1 = a->y1 & (~0x1);
+
+    // Ensure ending coordinates are odd
+    a->x2 = a->x2 | 0x1;
+    a->y2 = a->y2 | 0x1;
 }
