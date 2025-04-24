@@ -1,7 +1,15 @@
 #include "core/lv_obj.h"
 #include "misc/lv_color.h"
 #include "flashlight.h"
+#include "board.h"
 #include "gui.h"
+
+uint8_t preflashlight_brightness;
+
+static void gui_flashlight_unload_cb(lv_event_t * e)
+{
+    display_set_brightness(preflashlight_brightness);
+}
 
 static void gui_flashlight_return_cb(lv_event_t * e)
 {
@@ -18,6 +26,11 @@ lv_obj_t* gui_flashlight_init(void)
     lv_obj_set_style_bg_color(flashlight, lv_color_white(), LV_PART_MAIN);
 
     lv_obj_add_event_cb(flashlight, gui_flashlight_return_cb, LV_EVENT_RELEASED, NULL);
+    lv_obj_add_event_cb(flashlight, gui_flashlight_unload_cb, LV_EVENT_SCREEN_UNLOAD_START, NULL);
+
+    display_get_brightness(&preflashlight_brightness);
+
+    display_set_brightness(255); // Maximum brightness
 
     return flashlight;
 }

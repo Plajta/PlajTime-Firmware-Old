@@ -9,11 +9,31 @@
 #include "widgets/slider/lv_slider.h"
 #include "plajtime_icons.h"
 #include "flashlight.h"
+#include "board.h"
+
+lv_obj_t* brightness_slider;
 
 static void gui_control_brightness_slider_cb(lv_event_t * e)
 {
     lv_obj_t * slider = lv_event_get_target_obj(e);
-    ESP_LOGI("GUI/Control", "Brightness: %d", (int)lv_slider_get_value(slider));
+
+    uint8_t brightness = (int)lv_slider_get_value(slider);
+
+    // Don't allow the user to set brightness to 0
+    // Also the math is pretty :)
+    brightness = 55 + (2 * brightness);
+
+    display_set_brightness(brightness);
+}
+
+static void gui_control_brightness_set_cb(lv_event_t * e)
+{
+    uint8_t brightness;
+    display_get_brightness(&brightness);
+
+    brightness = (brightness - 55) / 2; // Display brightness in percent
+
+    lv_slider_set_value(brightness_slider, brightness, LV_ANIM_OFF);
 }
 
 static void gui_control_toggle_cb(lv_event_t * e)
@@ -151,11 +171,13 @@ lv_obj_t* gui_control_init(void)
         gui_control_rows[i] = row;
     }
 
-    gui_control_add_slider(gui_control_rows[0], gui_control_brightness_slider_cb);
+    brightness_slider = gui_control_add_slider(gui_control_rows[0], gui_control_brightness_slider_cb);
     lv_obj_t* ble_toggle = gui_control_add_toggle(gui_control_rows[1], gui_control_toggle_cb);
     gui_control_add_label(ble_toggle, PLAJTIME_BLE, &plajtime_icons);
     lv_obj_t* flash_toggle = gui_control_add_button(gui_control_rows[1], gui_control_flashlight_cb);
     gui_control_add_label(flash_toggle, PLAJTIME_FLASHLIGHT, &plajtime_icons);
+
+    lv_obj_add_event_cb(control, gui_control_brightness_set_cb, LV_EVENT_SCREEN_LOADED, NULL);
 
     return control;
 }
