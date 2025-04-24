@@ -1,4 +1,5 @@
 #include "control.h"
+#include "bluetooth.h"
 #include "core/lv_obj.h"
 #include "core/lv_obj_style_gen.h"
 #include "esp_log.h"
@@ -12,6 +13,7 @@
 #include "board.h"
 
 lv_obj_t* brightness_slider;
+bool ble_enabled = true;
 
 static void gui_control_brightness_slider_cb(lv_event_t * e)
 {
@@ -36,15 +38,16 @@ static void gui_control_brightness_set_cb(lv_event_t * e)
     lv_slider_set_value(brightness_slider, brightness, LV_ANIM_OFF);
 }
 
-static void gui_control_toggle_cb(lv_event_t * e)
+static void gui_control_ble_toggle_cb(lv_event_t * e)
 {
     lv_obj_t * toggle = lv_event_get_target_obj(e);
     bool checked = lv_obj_has_state(toggle, LV_STATE_CHECKED);
 
-    if (checked) {
-        ESP_LOGI("GUI/Control", "Toggle checked");
+    ble_enabled = checked;
+    if (ble_enabled) {
+        ble_init();
     } else {
-        ESP_LOGI("GUI/Control", "Toggle unchecked");
+        ble_deinit();
     }
 }
 
@@ -172,8 +175,11 @@ lv_obj_t* gui_control_init(void)
     }
 
     brightness_slider = gui_control_add_slider(gui_control_rows[0], gui_control_brightness_slider_cb);
-    lv_obj_t* ble_toggle = gui_control_add_toggle(gui_control_rows[1], gui_control_toggle_cb);
+    lv_obj_t* ble_toggle = gui_control_add_toggle(gui_control_rows[1], gui_control_ble_toggle_cb);
     gui_control_add_label(ble_toggle, PLAJTIME_BLE, &plajtime_icons);
+    if(ble_enabled) {
+        lv_obj_add_state(ble_toggle, LV_STATE_CHECKED);
+    }
     lv_obj_t* flash_toggle = gui_control_add_button(gui_control_rows[1], gui_control_flashlight_cb);
     gui_control_add_label(flash_toggle, PLAJTIME_FLASHLIGHT, &plajtime_icons);
 
