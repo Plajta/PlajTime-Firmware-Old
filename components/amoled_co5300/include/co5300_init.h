@@ -14,6 +14,7 @@
         send(ADDR_WRITE_CTRL, (uint8_t[]){0x20}, 1); \
         send(ADDR_SET_BRIGHTNESS, (uint8_t[]){0x00}, 1); \
         send(ADDR_WRITE_HBM, (uint8_t[]){0x00}, 1); \
+        send(ADDR_ENABLE_HBM, (uint8_t[]){0x00}, 1); \
         send(ADDR_SET_COLUMN_START, (uint8_t[]){0x00, 0x08, 0x01, 0xD9}, 4); \
         send(ADDR_SET_ROW_START, (uint8_t[]){0x00, 0x00, 0x01, 0xD1}, 4); \
         send(ADDR_SET_SCAN_DIRECTION, (uint8_t[]){0b00001000}, 1); \

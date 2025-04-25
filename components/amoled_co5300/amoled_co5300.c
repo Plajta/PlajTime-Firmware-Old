@@ -106,7 +106,7 @@ esp_err_t display_full_init(void) {
     INIT_CMDS(display_send_spi);
     display_set_brightness(0xFF); //set brightness to maximum
     ESP_LOGI(TAG, "Init done!");
-    return ESP_OK;
+   return ESP_OK;
 }
 
 
@@ -132,6 +132,7 @@ esp_err_t display_wakeup(void){
 
 esp_err_t display_set_brightness(uint8_t brightness){
     ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADDR_SET_BRIGHTNESS, &brightness, 1));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(display_send_spi(ADDR_WRITE_HBM, &brightness, 1));
     return ESP_OK;
 }
 
@@ -151,6 +152,14 @@ void display_flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * 
     display_set_draw_zone(area->x1, area->x2, area->y1, area->y2);
     display_send_pixels(px_map, writesize);
     lv_display_flush_ready(display);
+}
+
+esp_err_t display_enable_hbm(){
+    return display_send_spi(ADDR_ENABLE_HBM, (uint8_t[]){0xFF}, 1);
+}
+
+esp_err_t display_disable_hbm(){
+    return display_send_spi(ADDR_ENABLE_HBM, (uint8_t[]){0x00}, 1);
 }
 
 void display_rounder_event_cb(lv_event_t * e)

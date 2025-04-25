@@ -37,6 +37,7 @@
 #define ADDR_GET_BRIGHTNESS 0x52
 #define ADDR_WRITE_CTRL 0x53
 #define ADDR_WRITE_HBM 0x63
+#define ADDR_ENABLE_HBM 0x66
 #define ADDR_CONTROL_SRAM 0xC4 //enable or disable sram
 #define ADDR_SELECT_PAGE 0xFE
 
