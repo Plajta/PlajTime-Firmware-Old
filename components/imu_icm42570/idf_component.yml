@@ -1,0 +1,6 @@
+dependencies:
+  idf:
+    version: ">=4.1.0"
+  espressif/icm42670:
+    version: "^2.0.1"
+    public: True

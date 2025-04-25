@@ -5,6 +5,7 @@
 
 #define IOE_I2C_ADDRESS 0x21
 #define IOE_I2C_CLOCK 100000
+#define IOE_NUM_PINS 8
 
 enum ioe_regs {
     ioe_reg_input,
