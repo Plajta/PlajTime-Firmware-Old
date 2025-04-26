@@ -9,6 +9,8 @@
 #include "board_battery_types.h"
 #include "board_types.h"
 #include "board.h"
+#include "notifications_service.h"
+
 static const char* TAG = "BLE-GATT";
 
 // Service UUIDs
@@ -109,6 +111,49 @@ static int date_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble
     return -1;
 }
 
+
+void procedure_notification(message_t *msg, const uint8_t *data, uint16_t len) {
+    if (len <= 2) {
+        // Not enough data
+        return;
+    }
+
+    char line[len];
+    int alert_len = len - 2;
+    if (alert_len >= sizeof(line)) {
+        alert_len = sizeof(line) - 1; // Prevent overflow
+    }
+    memcpy(line, &data[2], alert_len);
+    line[alert_len] = '\0';
+
+    const char *sep = "\x1F";
+    char *saveptr;
+    char *token = strtok_r(line, sep, &saveptr);
+
+    int field = 0;
+    while (token != NULL) {
+        switch (field) {
+            case 0:
+                strncpy(msg->app, token, sizeof(msg->app) - 1);
+                msg->app[sizeof(msg->app) - 1] = '\0';
+                break;
+            case 1:
+                strncpy(msg->sender, token, sizeof(msg->sender) - 1);
+                msg->sender[sizeof(msg->sender) - 1] = '\0';
+                break;
+            case 2:
+                strncpy(msg->text, token, sizeof(msg->text) - 1);
+                msg->text[sizeof(msg->text) - 1] = '\0';
+                break;
+            default:
+                // Ignore extra fields
+                break;
+        }
+        token = strtok_r(NULL, sep, &saveptr);
+        field++;
+    }
+}
+
 static int notification_alert_access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
     int rc = 0;
     if (ctxt->op == BLE_GATT_ACCESS_OP_WRITE_CHR) {
@@ -127,15 +172,13 @@ static int notification_alert_access_cb(uint16_t conn_handle, uint16_t attr_hand
         if (attr_handle == new_alert_handle) {
             uint8_t *data = ctxt->om->om_data;
             uint16_t len = ctxt->om->om_len;
+            message_t msg;
             ESP_LOGI(TAG, "Received new alert length: %d", len);
             if (len > 1) {
-                ESP_LOGI(TAG, "Received alert: 0x%02X", data[0]);
-                ESP_LOGI(TAG, "Received alert: 0x%02X", data[1]);
-                ESP_LOGI(TAG, "DATA:");
-                for (int i = 2; i < len; i++) {
-                    printf("%c", (char)data[i]);
-                }
-                printf("\n");
+                // ESP_LOGI(TAG, "Received alert: 0x%02X", data[0]); // Message type
+                // ESP_LOGI(TAG, "Received alert: 0x%02X", data[1]); // Message count
+                procedure_notification(&msg, data, len);
+                notifications_service_set_new_message(&msg);
             } else {
                 ESP_LOGE(TAG, "Received empty alert write");
                 rc = -1;

@@ -7,6 +7,7 @@ SRCS
     "sleep/sleep.c"
     "bluetooth/bluetooth.c" "bluetooth/gap.c" "bluetooth/gatt_svc.c"
     "settings/settings.c"
+    "notifications_service/notifications_service.c"
 INCLUDE_DIRS
     "."
     "gui/include" "gui/screens/include"
@@ -14,6 +15,7 @@ INCLUDE_DIRS
     "sleep/include"
     "bluetooth/include"
     "settings/include"
+    "notifications_service/include"
 REQUIRES
     board_types
     nvs_flash
