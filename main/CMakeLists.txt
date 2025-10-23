@@ -20,4 +20,5 @@ REQUIRES
     board_types
     nvs_flash
     bt
+    esp_timer
 )

@@ -13,7 +13,7 @@ static void gui_flashlight_unload_cb(lv_event_t * e)
 
 static void gui_flashlight_return_cb(lv_event_t * e)
 {
-    gui_screen_transition(0, 0, LV_SCR_LOAD_ANIM_FADE_IN); // Maybe turn off fade in, we'll see
+    gui_screen_transition(0, 0, LV_SCREEN_LOAD_ANIM_FADE_IN); // Maybe turn off fade in, we'll see
 }
 
 lv_obj_t* gui_flashlight_init(void)

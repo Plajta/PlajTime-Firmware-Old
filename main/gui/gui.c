@@ -73,22 +73,22 @@ void gui_swipe_event(lv_event_t * e)
         // TODO: FIX UNDER AND OVERFLOW
         case LV_DIR_LEFT:
             new_x++;
-            anim = LV_SCR_LOAD_ANIM_OVER_LEFT;
+            anim = LV_SCREEN_LOAD_ANIM_OVER_LEFT;
             break;
         case LV_DIR_RIGHT:
             new_x--;
-            anim = LV_SCR_LOAD_ANIM_OVER_RIGHT;
+            anim = LV_SCREEN_LOAD_ANIM_OVER_RIGHT;
             break;
         case LV_DIR_TOP:
             new_y++;
-            anim = LV_SCR_LOAD_ANIM_OVER_TOP;
+            anim = LV_SCREEN_LOAD_ANIM_OVER_TOP;
             break;
         case LV_DIR_BOTTOM:
             new_y--;
-            anim = LV_SCR_LOAD_ANIM_OVER_BOTTOM;
+            anim = LV_SCREEN_LOAD_ANIM_OVER_BOTTOM;
             break;
         default:
-            anim = LV_SCR_LOAD_ANIM_NONE;
+            anim = LV_SCREEN_LOAD_ANIM_NONE;
             break;
     }
     gui_screen_transition(new_x, new_y, anim);
@@ -107,7 +107,7 @@ void gui_screen_transition(uint8_t new_x, uint8_t new_y, lv_screen_load_anim_t a
 }
 
 void gui_screen_jump(void){
-    gui_screen_transition(DEFAULT_SCREEN_X, DEFAULT_SCREEN_Y, LV_SCR_LOAD_ANIM_FADE_ON);
+    gui_screen_transition(DEFAULT_SCREEN_X, DEFAULT_SCREEN_Y, LV_SCREEN_LOAD_ANIM_FADE_ON);
 }
 
 void gui_start_timers(void){
